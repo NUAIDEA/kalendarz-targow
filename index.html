@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalendarz Targów</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Century Gothic','CenturyGothic','AppleGothic','Nunito','Trebuchet MS',sans-serif;font-size:13px;background:#f5f4f1;color:#1c1917}
+.app{display:flex;flex-direction:column;height:100vh;background:#fafaf9}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:none;flex-wrap:wrap;background:#1c1917;z-index:10}
+.brand{display:flex;align-items:center;gap:8px;margin-right:6px}
+.brand-icon{width:30px;height:30px;background:#292524;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#00BCBC;font-size:15px}
+.brand h1{font-size:13px;font-weight:700;line-height:1.2;color:#fafaf9}
+.brand p{font-size:10px;color:#a8a29e}
+.controls{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap}
+.ctrl-group{display:flex;align-items:center;gap:5px}
+.ctrl-label{font-size:11px;color:#a8a29e;font-weight:600}
+select{height:28px;padding:0 7px;border:1.5px solid #44403c;border-radius:5px;background:#292524;color:#fafaf9;font-size:11px;cursor:pointer;font-weight:500}
+select:focus{outline:none;border-color:#00BCBC}
+.cb-group{display:flex;align-items:center;gap:4px;font-size:11px;color:#d6d3cd;cursor:pointer;font-weight:500}
+.cb-group input{accent-color:#2563eb;width:13px;height:13px}
+.view-tabs{display:flex;gap:2px;background:#292524;border-radius:6px;padding:2px}
+.view-tab{padding:4px 10px;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;color:#a8a29e}
+.view-tab.active{background:#fafaf9;color:#1c1917;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.btn-exp{display:flex;align-items:center;gap:4px;padding:5px 11px;border:1.5px solid #44403c;border-radius:5px;background:#292524;color:#fafaf9;font-size:11px;cursor:pointer;font-weight:600;margin-left:auto}
+.btn-exp:hover{background:#3c3836}
+
+/* BODY */
+.body{display:flex;flex:1;overflow:hidden}
+.sidebar{width:162px;min-width:162px;border-right:1.5px solid #e7e5e4;padding:10px;overflow-y:auto;background:#fafaf9;display:flex;flex-direction:column;gap:12px}
+.sb-sec h3{font-size:9px;font-weight:700;color:#a8a29e;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.sb-item{display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;cursor:pointer;padding:4px 5px;border-radius:5px}
+.sb-item:hover{background:#f5f4f0}
+.sb-ico{width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.sb-txt{font-size:11px;font-weight:700;color:#1c1917;line-height:1.3}
+.sb-sub{font-size:9px;color:#a8a29e}
+.frow{margin-bottom:6px}
+.frow label{font-size:10px;color:#78716c;display:block;margin-bottom:2px;font-weight:600}
+.frow select{width:100%;height:24px;font-size:10px;background:#fff;border:1.5px solid #e7e5e4;color:#1c1917}
+.sb-foot{margin-top:auto;padding-top:8px;border-top:1.5px solid #e7e5e4}
+.sb-foot p{font-size:9px;color:#a8a29e;line-height:1.6}
+
+/* MAIN */
+.main{flex:1;overflow:auto;padding:12px}
+
+/* ═══ CALENDAR GRID ══════════════════════════════════════════ */
+.cal-wrap{background:#fafaf9;border:1.5px solid #d6d3cd;border-radius:4px;overflow:hidden;box-shadow:0 1px 4px rgba(28,25,23,.08)}
+.cal-title{text-align:center;padding:11px 8px;font-size:18px;font-weight:800;letter-spacing:.8px;border-bottom:4px solid #00BCBC;background:#1c1917;color:#fafaf9}
+
+/* sticky left label column */
+.cal-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal-table td,.cal-table th{border-right:1px solid #ede9e6;border-bottom:1px solid #ede9e6;padding:0;vertical-align:middle}
+.cal-table td:last-child,.cal-table th:last-child{border-right:none}
+.col-lbl{width:148px;min-width:140px}
+.col-day{width:36px;min-width:30px}
+
+/* header cells */
+.hdr-lbl{background:#fafaf9;font-size:9px;font-weight:700;color:#78716c;text-align:right;padding-right:6px;height:34px;position:sticky;left:0;z-index:3;border-right:2px solid #d6d3cd!important;vertical-align:middle}
+.hdr-num{background:#fff;text-align:center;font-size:16px;font-weight:800;height:34px;position:relative;line-height:34px;color:#1c1917}
+.hdr-num.sun{color:#cc0000!important}
+.hdr-num.sat{color:#777!important}
+.hdr-num.today-num{background:#ffee00;font-weight:800}
+.hdr-num.hol-pl{background:#fee2e2!important;color:#b91c1c!important}
+.hdr-day{background:#fafaf9;text-align:center;font-size:11px;font-weight:700;height:22px;border-bottom:2px solid #1c1917!important;line-height:22px;color:#57534e}
+.hdr-day.sun{color:#990000!important}
+.hdr-day.sat{color:#6b7280!important}
+.hdr-day.today-col{background:#fef9ec}
+.hdr-day.hol-pl{background:#fecaca!important}
+
+/* event row */
+.ev-lbl-cell{background:#fafaf9;height:32px;position:sticky;left:0;z-index:2;border-right:2px solid #d6d3cd!important;padding:0 4px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:0;color:#1c1917}
+.ev-lbl-cell:hover{background:#f5f4f0}
+.ev-day-cell{height:32px;padding:0;position:relative;background:#fff}
+.ev-day-cell.weekend-col{background:#faf9f6}
+.ev-day-cell.today-col{background:#fef9ec}
+.ev-day-cell.hol-pl-cell{background:#fef2f2}
+
+/* CROSS-MONTH OVERFLOW INDICATORS */
+.overflow-left{position:absolute;left:0;top:6px;bottom:6px;width:6px;background:inherit;z-index:5;
+  clip-path:polygon(100% 0,100% 100%,0 50%)}
+.overflow-right{position:absolute;right:0;top:6px;bottom:6px;width:6px;background:inherit;z-index:5;
+  clip-path:polygon(0 0,0 100%,100% 50%)}
+
+/* THE BAR — single row, colour segments */
+.ev-bar{position:absolute;top:5px;bottom:5px;z-index:1;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+/* confirmed vivid */
+.bar-load{background:#00b050}
+.bar-mount{background:#00b0f0}
+.bar-show{background:#ff0000}
+.bar-dem{background:#b0b0b0;color:#333}
+/* forecast washed */
+.bar-load-f{background:#c6efce}
+.bar-mount-f{background:#bdd7ee}
+.bar-show-f{background:#ffcccc}
+.bar-dem-f{background:#e5e5e5;color:#999}
+/* leave */
+.bar-leave{background:#7030a0}
+.bar-leave-f{background:#d9d2e9}
+
+/* bar label */
+.bar-lbl{position:absolute;top:0;bottom:0;left:4px;right:4px;display:flex;align-items:center;font-size:11px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;z-index:2;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.bar-lbl-dk{color:#333;text-shadow:none}
+
+/* segment radius helpers */
+.r-left{border-radius:3px 0 0 3px}
+.r-right{border-radius:0 3px 3px 0}
+.r-both{border-radius:3px}
+.r-none{border-radius:0}
+
+/* overflow badges on label */
+.ov-badge{display:inline-block;font-size:8px;background:#374151;color:#e0f7f7;border-radius:3px;padding:1px 4px;margin-left:3px;vertical-align:middle;font-weight:700}
+.ov-badge.prev{background:#6b7280;color:#fff}
+.ov-badge.next{background:#00BCBC;color:#fff}
+
+/* status badges */
+.bc{display:inline-block;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px;background:#00BCBC;color:#fff;margin-left:3px;vertical-align:middle}
+.bf{display:inline-block;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px;background:#fbbf24;color:#fff;margin-left:3px;vertical-align:middle}
+
+/* booth count */
+.booth-cnt{display:inline-block;font-size:8px;font-weight:700;padding:1px 5px;border-radius:3px;background:#003d3d;color:#7fffff;margin-left:3px;vertical-align:middle;cursor:pointer}
+
+/* booths expandable */
+.booths-row td{padding:6px 10px;background:#f8f9f7;border-bottom:1px solid #e7e5e4}
+.booth-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.booth-chip{background:#fff;border:1px solid #e7e5e4;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:600;color:#1c1917}
+
+/* section header row */
+.sec-hdr td{background:#f5f4f0;font-size:9px;font-weight:700;color:#78716c;text-transform:uppercase;letter-spacing:.5px;padding:4px 7px;border-bottom:1px solid #d6d3cd;position:sticky;left:0;border-left:3px solid #d6d3cd}
+
+/* holiday dot */
+.hdot{position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;cursor:help;z-index:4}
+.hdot-pl{background:#dc2626}
+.hdot-eu{background:#f59e0b}
+.htip{display:none;position:absolute;top:14px;right:-2px;background:#1f2937;color:#fff;font-size:10px;padding:3px 7px;border-radius:4px;white-space:nowrap;z-index:200;pointer-events:none;line-height:1.5;min-width:120px}
+.hdr-num:hover .htip,.ev-day-cell:hover .htip{display:block}
+
+/* edit btn */
+.btn-ed{background:transparent;border:none;cursor:pointer;color:#9ca3af;padding:1px 3px;border-radius:3px;font-size:11px;float:right;margin-top:5px}
+.btn-ed:hover{background:#e7e5e4;color:#1c1917}
+
+/* LEGEND */
+.legend{display:flex;justify-content:center;gap:14px;padding:8px 14px;border-top:1.5px solid #d6d3cd;flex-wrap:wrap;background:#fafaf9}
+.leg-i{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#57534e}
+.lsw{width:18px;height:11px;border-radius:2px;border:1px solid rgba(0,0,0,.12)}
+.lx{width:18px;height:11px;background:#b0b0b0;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#333}
+
+/* ═══ MODAL ══════════════════════════════════════════════════ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:center;justify-content:center;padding:14px}
+.modal-bg.open{display:flex}
+.modal{background:#fafaf9;border-radius:10px;padding:20px;width:500px;max-width:100%;max-height:90vh;overflow-y:auto;border:1.5px solid #d6d3cd;box-shadow:0 8px 32px rgba(28,25,23,.18)}
+.modal h2{font-size:14px;font-weight:700;margin-bottom:12px;border-bottom:1px solid #e7e5e4;padding-bottom:7px;color:#1c1917}
+.frow2{margin-bottom:8px}
+.frow2 label{font-size:10px;color:#78716c;display:block;margin-bottom:2px;font-weight:700}
+.frow2 input,.frow2 select{width:100%;border:1.5px solid #e7e5e4;border-radius:5px;font-size:11px;padding:0 7px;height:30px;background:#fff;color:#1c1917}
+.frow2 input:focus,.frow2 select:focus{outline:none;border-color:#00BCBC}
+.fd2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pblock{background:#fff;border:1.5px solid #e7e5e4;border-radius:5px;padding:7px 9px;margin-bottom:7px}
+.pblock h4{font-size:9px;font-weight:700;color:#78716c;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.mbtns{display:flex;gap:7px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap;align-items:center}
+.btn-p{padding:6px 14px;background:#1c1917;color:#fafaf9;border:none;border-radius:5px;font-size:11px;cursor:pointer;font-weight:700}
+.btn-p:hover{background:#292524}
+.btn-s{padding:6px 12px;background:#fff;border:1.5px solid #e7e5e4;border-radius:5px;font-size:11px;cursor:pointer;font-weight:600;color:#1c1917}
+.btn-s:hover{background:#f5f4f0}
+.btn-d{padding:6px 12px;background:#dc2626;color:#fff;border:none;border-radius:5px;font-size:11px;cursor:pointer;font-weight:700;margin-right:auto}
+.hol-warn{background:#fef9c3;border:1px solid #f59e0b;border-radius:4px;padding:5px 8px;font-size:10px;color:#78350f;margin:5px 0}
+.booth-list{border:1.5px solid #e7e5e4;border-radius:5px;overflow:hidden;margin-top:4px}
+.booth-row{display:flex;align-items:center;gap:6px;padding:4px 7px;border-bottom:1px solid #f5f4f1;font-size:11px}
+.booth-row:last-child{border-bottom:none}
+.booth-row:nth-child(even){background:#fafaf9}
+.booth-del{background:none;border:none;cursor:pointer;color:#dc2626;font-size:12px;margin-left:auto;padding:1px 3px}
+.add-booth-row{display:flex;gap:5px;margin-top:5px}
+.add-booth-row input{flex:1;height:28px;border:1.5px solid #d1d5db;border-radius:5px;font-size:11px;padding:0 7px}
+.add-booth-row input:focus{outline:none;border-color:#00BCBC}
+.btn-ab{padding:0 10px;height:28px;background:#1c1917;color:#fafaf9;border:none;border-radius:5px;font-size:11px;cursor:pointer;font-weight:600;white-space:nowrap}
+
+/* DRAG SELECT */
+.drag-highlight{background:rgba(0,188,188,.15)!important;outline:2px solid #00BCBC!important;outline-offset:-1px}
+.drag-anchor{background:rgba(0,188,188,.2)!important}
+
+/* QUICK-ADD POPUP */
+.qa-popup{position:fixed;z-index:600;background:#fafaf9;border:1.5px solid #d6d3cd;border-radius:10px;
+  padding:16px;width:340px;box-shadow:0 8px 32px rgba(28,25,23,.2);font-size:12px}
+.qa-popup h3{font-size:13px;font-weight:700;margin-bottom:10px;border-bottom:1px solid #e7e5e4;padding-bottom:6px;color:#1c1917}
+.qa-row{margin-bottom:8px}
+.qa-row label{font-size:10px;color:#6b7280;display:block;margin-bottom:2px;font-weight:700}
+.qa-row input,.qa-row select{width:100%;height:28px;padding:0 7px;border:1.5px solid #e7e5e4;
+  border-radius:5px;font-size:11px;background:#fff;color:#1c1917}
+.qa-row input:focus,.qa-row select:focus{outline:none;border-color:#00BCBC}
+.qa-btns{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}
+.qa-phase-btns{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.qa-phase-btn{padding:3px 9px;border-radius:4px;border:1.5px solid transparent;font-size:10px;
+  font-weight:700;cursor:pointer;opacity:.7}
+.qa-phase-btn.active{opacity:1;border-color:#1c1917}
+.qa-info{font-size:10px;color:#6b7280;margin-bottom:8px;background:#f9fafb;
+  padding:4px 7px;border-radius:4px;border:1px solid #e5e7eb}
+
+/* MONTH HEADER in stack view */
+.month-block{margin-bottom:18px}
+.month-block:last-child{margin-bottom:0}
+
+.nav-btn{height:28px;padding:0 7px;border:1.5px solid #44403c;border-radius:5px;
+  background:#292524;font-size:11px;cursor:pointer;color:#d6d3cd;line-height:1}
+.nav-btn:hover{background:#3c3836;border-color:#78716c}
+.nav-btn:active{background:#292524;transform:scale(.96)}
+
+/* TOOLTIP on event bars */
+.ev-tooltip{position:fixed;z-index:999;background:#1f2937;color:#fff;
+  font-size:11px;font-family:inherit;padding:10px 13px;border-radius:8px;
+  max-width:300px;min-width:220px;pointer-events:none;line-height:1.5;
+  box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.ev-tooltip strong{display:block;font-size:12px;margin-bottom:3px;color:#fff}
+.ev-tooltip .tip-phase{font-size:10px;color:#9ca3af;margin-top:2px}
+.ev-tooltip .tip-booth{display:inline-block;background:#374151;border-radius:3px;
+  padding:1px 5px;margin:1px 2px 1px 0;font-size:10px}
+
+/* RESPONSIVE */
+@media (max-width:900px){
+  .sidebar{display:none}
+  .topbar{padding:7px 10px;gap:6px}
+  .brand p{display:none}
+  .controls{gap:5px}
+  .ctrl-label{display:none}
+  select,.cb-group{font-size:10px}
+  .btn-exp span{display:none}
+  .main{padding:6px}
+}
+@media (max-width:600px){
+  /* mobile: auto-scale the calendar table to fit screen */
+  .cal-wrap{transform-origin:top left}
+  .main{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .topbar .view-tabs{display:none}
+  .brand h1{font-size:12px}
+}
+
+/* AUTO-SCALE: fit calendar to available width via CSS zoom */
+.cal-wrap{width:100%}
+.cal-table{min-width:0}
+
+/* PRINT */
+@media print{
+  /* hide entire chrome */
+  .topbar,.sidebar,.modal-bg{display:none!important}
+  /* body layout */
+  .body{overflow:visible!important;display:block!important}
+  .main{overflow:visible!important;padding:0!important;margin:0!important;display:block!important}
+  /* show only first 3 month blocks */
+  .month-block:nth-child(n+4){display:none!important}
+  /* calendar styling for print */
+  .cal-wrap{
+    border:1.5px solid #d6d3cd!important;
+    box-shadow:none!important;
+    margin-bottom:10px!important;
+    page-break-inside:avoid;
+  }
+  /* force colours */
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+  /* remove zoom transforms */
+  .cal-wrap{zoom:1!important;transform:none!important}
+  /* page setup */
+  @page{size:A3 landscape;margin:7mm}
+  /* app background white for print */
+  .app,.main,.body{background:#fff!important}
+  /* hide tooltips */
+  .ev-tooltip,.htip{display:none!important}
+  /* legend compact */
+  .legend{padding:5px 10px!important;border-top:1px solid #d6d3cd!important}
+}
+
+/* SP STATUS BAR */
+.sp-status{font-size:10px;padding:3px 10px;border-radius:0;text-align:center;font-weight:600;transition:background .3s}
+.sp-loading{background:#fef9ec;color:#92400e}
+.sp-ok{background:#f0fdf4;color:#166534}
+.sp-error{background:#fef2f2;color:#991b1b}
+.sp-warn{background:#fffbeb;color:#92400e}
+
+/* hide editor controls for read-only users */
+.editor-only{}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><i class="ti ti-calendar-event"></i></div>
+      <div><h1>Kalendarz targów</h1><p>Automatyczny kalendarz wydarzeń</p></div>
+    </div>
+    <div class="controls">
+      <div class="ctrl-group">
+        <button class="nav-btn" onclick="navYear(-1)" title="Poprzedni rok">&#9664;</button>
+        <select id="selYear" style="width:64px"></select>
+        <button class="nav-btn" onclick="navYear(1)" title="Następny rok">&#9654;</button>
+      </div>
+      <div class="ctrl-group">
+        <button class="nav-btn" onclick="navMonth(-1)" title="Poprzedni miesiąc">&#9664;</button>
+        <select id="selMonth" style="width:96px"></select>
+        <button class="nav-btn" onclick="navMonth(1)" title="Następny miesiąc">&#9654;</button>
+      </div>
+      <div class="view-tabs">
+        <button class="view-tab active" id="tab-stack" onclick="switchView('stack')">Miesiące</button>
+        <button class="view-tab" id="tab-q" onclick="switchView('quarter')">Kwartał</button>
+        <button class="view-tab" id="tab-h" onclick="switchView('half')">Półrocze</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Miesięcy</span>
+        <select id="selNumMonths">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Puste wiersze</span>
+        <select id="selBlankRows">
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </div>
+      <label class="cb-group"><input type="checkbox" id="cbLeave" checked> Urlopy</label>
+      <label class="cb-group"><input type="checkbox" id="cbHol" checked> Święta</label>
+      <button class="btn-exp" onclick="window.print()"><i class="ti ti-printer"></i> Druk A3</button>
+    </div>
+  </div>
+  <div id="spStatus" class="sp-status sp-loading">Łączenie z SharePoint…</div>
+  <div class="body">
+    <div class="sidebar">
+      <div class="sb-sec">
+        <h3>Źródła danych</h3>
+        <div class="sb-item editor-only" onclick="openAddEvent()">
+          <div class="sb-ico" style="background:#dbeafe;color:#1d4ed8"><i class="ti ti-table"></i></div>
+          <div><div class="sb-txt">Wydarzenia</div><div class="sb-sub">tbl_wydarzenia</div></div>
+        </div>
+        <div class="sb-item editor-only" onclick="openAddLeave()">
+          <div class="sb-ico" style="background:#ede9fe;color:#6d28d9"><i class="ti ti-user"></i></div>
+          <div><div class="sb-txt">Urlopy</div><div class="sb-sub">tbl_urlopy</div></div>
+        </div>
+        <div class="sb-item" onclick="spLoadAll()" title="Odśwież dane z SharePoint">
+          <div class="sb-ico" style="background:#f0fdf4;color:#166534"><i class="ti ti-refresh"></i></div>
+          <div><div class="sb-txt">Odśwież</div><div class="sb-sub">Sync z SharePoint</div></div>
+        </div>
+        <div class="sb-item" onclick="openSettings()">
+          <div class="sb-ico" style="background:#f3f4f6;color:#6b7280"><i class="ti ti-settings"></i></div>
+          <div><div class="sb-txt">Ustawienia</div><div class="sb-sub">Konfiguracja</div></div>
+        </div>
+      </div>
+      <div class="sb-sec">
+        <h3>Filtry</h3>
+        <div class="frow"><label>Status</label>
+          <select id="fStatus"><option value="">Wszystkie</option><option value="confirmed">Potwierdzone</option><option value="forecast">Prognozy</option></select>
+        </div>
+        <div class="frow"><label>Lokalizacja</label><select id="fCity"><option value="">Wszystkie</option></select></div>
+        <div class="frow"><label>Typ</label>
+          <select id="fType"><option value="">Wszystkie</option><option value="targi">Targi</option><option value="kongres">Kongres</option><option value="roadshow">Roadshow</option><option value="showroom">Showroom</option><option value="instalacja">Instalacja</option><option value="inne">Inne</option></select>
+        </div>
+      </div>
+      <div class="sb-foot">
+        <p><i class="ti ti-info-circle"></i> Aktualizowany automatycznie</p>
+        <p id="lastUpdate" style="margin-top:2px;font-size:9px;color:#9ca3af;white-space:pre-line"></p>
+      </div>
+    </div>
+    <div class="main" id="mainArea"></div>
+  </div>
+</div>
+
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+const MONTHS=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+const MONTHS_S=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const DAYS=['PN','WT','ŚR','CZ','PT','SB','ND'];
+const NOW=new Date();
+let currentView='month';
+
+/* ══════ HOLIDAYS ═══════════════════════════════════════════ */
+const HOL_FIXED={
+  '01-01':{pl:'Nowy Rok',de:'Neujahr',es:'Año Nuevo',gb:'New Year',nl:'Nieuwjaar',fr:'Jour de l\'An',it:'Capodanno'},
+  '01-06':{pl:'Trzech Króli',de:'Heilige Drei Könige',it:'Epifania'},
+  '05-01':{pl:'Święto Pracy',de:'Tag der Arbeit',es:'Día del Trabajo',fr:'Fête du Travail',it:'Festa del Lavoro',nl:'Dag van de Arbeid'},
+  '05-03':{pl:'Święto Konstytucji 3 Maja'},
+  '08-15':{pl:'Wniebowzięcie NMP',de:'Mariä Himmelfahrt',es:'Asunción',it:'Ferragosto',fr:'Assomption'},
+  '10-03':{de:'Tag der Deutschen Einheit'},
+  '10-12':{es:'Fiesta Nacional'},
+  '11-01':{pl:'Wszystkich Świętych',de:'Allerheiligen',es:'Todos los Santos',fr:'Toussaint',it:'Tutti i Santi'},
+  '11-11':{pl:'Święto Niepodległości'},
+  '12-08':{es:'Inmaculada Concepción',it:'Immacolata'},
+  '12-24':{pl:'Wigilia',de:'Heiligabend'},
+  '12-25':{pl:'Boże Narodzenie',de:'1. Weihnachtstag',es:'Navidad',gb:'Christmas',fr:'Noël',it:'Natale',nl:'1e Kerstdag'},
+  '12-26':{pl:'2. Boże Narodzenie',de:'2. Weihnachtstag',gb:'Boxing Day',nl:'2e Kerstdag'},
+  '12-31':{pl:'Sylwester',de:'Silvester'},
+};
+const EASTER={2024:'2024-03-31',2025:'2025-04-20',2026:'2026-04-05',2027:'2027-03-28',2028:'2028-04-16'};
+function addD(ds,n){const d=new Date(ds);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function getMov(y){
+  const e=EASTER[y];if(!e)return{};
+  return{
+    [e]:{pl:'Niedziela Wielkanocna',de:'Ostersonntag',gb:'Easter Sunday',fr:'Pâques',nl:'1e Paasdag'},
+    [addD(e,1)]:{pl:'Poniedziałek Wielkanocny',de:'Ostermontag',gb:'Easter Monday',fr:'Lundi de Pâques',nl:'2e Paasdag'},
+    [addD(e,-2)]:{pl:'Wielki Piątek',de:'Karfreitag',gb:'Good Friday',nl:'Goede Vrijdag'},
+    [addD(e,39)]:{pl:'Wniebowstąpienie',de:'Christi Himmelfahrt',gb:'Ascension',fr:'Ascension',nl:'Hemelvaartsdag'},
+    [addD(e,49)]:{pl:'Zielone Świątki',de:'Pfingstsonntag',gb:'Whit Sunday',fr:'Pentecôte',es:'Pentecostés',nl:'1e Pinksterdag'},
+    [addD(e,50)]:{pl:'Pn. Zielonych Świąt',de:'Pfingstmontag',gb:'Whit Monday',fr:'Lundi de Pentecôte',nl:'2e Pinksterdag'},
+    [addD(e,60)]:{pl:'Boże Ciało',de:'Fronleichnam',es:'Corpus Christi',it:'Corpus Domini'},
+  };
+}
+const CITY_CC={
+  'Barcelona':'es','Madrid':'es','Madryt':'es','Sewilla':'es','Valencia':'es',
+  'Berlin':'de','Frankfurt':'de','Hamburg':'de','Kolonia':'de','Monachium':'de','Düsseldorf':'de','Stuttgart':'de','Hannover':'de','Köln':'de','Nürnberg':'de',
+  'Paryż':'fr','Paris':'fr','Lyon':'fr','Rennes':'fr',
+  'Londyn':'gb','London':'gb','Birmingham':'gb','Manchester':'gb','Brighton':'gb','Cardiff':'gb',
+  'Amsterdam':'nl','Utrecht':'nl','Rotterdam':'nl',
+  'Mediolan':'it','Milan':'it','Rzym':'it','Rome':'it','Bolonia':'it',
+  'Warszawa':'pl','Kraków':'pl','Poznań':'pl','Wrocław':'pl','Gdańsk':'pl','Katowice':'pl','Kielce':'pl',
+  'Bruksela':'be','Brussels':'be','Wiedeń':'at','Vienna':'at',
+  'Praga':'cz','Prague':'cz','Lisbona':'pt','Lizbona':'pt','Lisbon':'pt',
+  'Kopenhaga':'dk','Copenhagen':'dk','Oslo':'no','Stockholm':'se','Helsinki':'fi',
+  'Dublin':'ie','Genewa':'ch','Geneva':'ch','Zurych':'ch','Zurich':'ch',
+};
+const FLAG={pl:'🇵🇱',de:'🇩🇪',es:'🇪🇸',gb:'🇬🇧',fr:'🇫🇷',it:'🇮🇹',nl:'🇳🇱',be:'🇧🇪',at:'🇦🇹',cz:'🇨🇿',pt:'🇵🇹',ch:'🇨🇭',dk:'🇩🇰',no:'🇳🇴',se:'🇸🇪',fi:'🇫🇮',ie:'🇮🇪'};
+
+function getHolMap(y,m){
+  const mov=getMov(y); const nd=new Date(y,m,0).getDate(); const map={};
+  for(let d=1;d<=nd;d++){
+    const str=fmt(y,m,d); const mmdd=str.slice(5); const all={};
+    const fx=HOL_FIXED[mmdd]; if(fx)Object.assign(all,fx);
+    const mv=mov[str]; if(mv)Object.assign(all,mv);
+    if(Object.keys(all).length)map[d]={all};
+  }
+  return map;
+}
+function isPlHol(h){return h&&h.all&&h.all.pl}
+function holTip(h,city){
+  if(!h)return'';
+  const cc=city?CITY_CC[city]||'pl':'pl';
+  const names=[];
+  if(h.all[cc])names.push((FLAG[cc]||'')+' '+h.all[cc]);
+  if(h.all.pl&&cc!=='pl')names.push('🇵🇱 '+h.all.pl);
+  if(!names.length){const f=Object.entries(h.all)[0];names.push((FLAG[f[0]]||'')+' '+f[1]);}
+  return names.join(' | ');
+}
+
+/* ══════ STORAGE ════════════════════════════════════════════ */
+function ls(k){try{return JSON.parse(localStorage.getItem('ktg4_'+k))}catch(e){return null}}
+function lss(k,v){try{localStorage.setItem('ktg4_'+k,JSON.stringify(v))}catch(e){}}
+
+
+/* ══ SHAREPOINT CONFIG ══════════════════════════════════════════════ */
+const SP = {
+  siteUrl: 'https://maggrafperfekt.sharepoint.com/sites/Events',
+  lists: {
+    events:  'tbl_wydarzenia',
+    leaves:  'tbl_urlopy',
+    trucks:  'tbl_trucky',
+    booths:  'tbl_stoiska',
+  },
+  editors: [
+    'nowak@mgperfekt.eu',
+    'm.nowak@mgperfekt.eu',
+    'borucka@mgperfekt.eu',
+    'wiktoria@mgperfekt.eu',
+  ],
+  _token: null,
+  _userEmail: null,
+  _isEditor: false,
+  _connected: false,
+};
+
+/* ── Request digest (write token) ──────────────────────────────── */
+async function spGetToken() {
+  if (SP._token) return SP._token;
+  try {
+    const r = await fetch(`${SP.siteUrl}/_api/contextinfo`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Accept': 'application/json;odata=verbose' }
+    });
+    const d = await r.json();
+    SP._token = d.d.GetContextWebInformation.FormDigestValue;
+    return SP._token;
+  } catch(e) { console.warn('SP token failed:', e); return null; }
+}
+
+/* ── Current user ───────────────────────────────────────────────── */
+async function spGetCurrentUser() {
+  try {
+    const r = await fetch(
+      `${SP.siteUrl}/_api/web/currentuser?$select=Email,Title`,
+      { credentials: 'include', headers: { 'Accept': 'application/json;odata=verbose' } }
+    );
+    const d = await r.json();
+    SP._userEmail = (d.d.Email || '').toLowerCase();
+    SP._isEditor  = SP.editors.map(e=>e.toLowerCase()).includes(SP._userEmail);
+    SP._connected = true;
+    return { email: SP._userEmail, isEditor: SP._isEditor };
+  } catch(e) {
+    SP._connected = false;
+    return null;
+  }
+}
+
+/* ── Generic GET list items ─────────────────────────────────────── */
+async function spGetItems(listName, filter='', select='') {
+  let url = `${SP.siteUrl}/_api/web/lists/getbytitle('${listName}')/items`;
+  const params = [];
+  if (filter) params.push(`$filter=${encodeURIComponent(filter)}`);
+  if (select) params.push(`$select=${encodeURIComponent(select)}`);
+  params.push('$top=500');
+  if (params.length) url += '?' + params.join('&');
+  const r = await fetch(url, {
+    credentials: 'include',
+    headers: { 'Accept': 'application/json;odata=verbose' }
+  });
+  if (!r.ok) throw new Error(`GET ${listName} failed: ${r.status}`);
+  const d = await r.json();
+  return d.d.results;
+}
+
+/* ── POST (create) ──────────────────────────────────────────────── */
+async function spCreateItem(listName, data) {
+  const token = await spGetToken();
+  const r = await fetch(
+    `${SP.siteUrl}/_api/web/lists/getbytitle('${listName}')/items`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Accept': 'application/json;odata=verbose',
+        'Content-Type': 'application/json;odata=verbose',
+        'X-RequestDigest': token,
+      },
+      body: JSON.stringify({ __metadata: { type: `SP.Data.${listName}ListItem` }, ...data })
+    }
+  );
+  if (!r.ok) { const t = await r.text(); throw new Error(`POST ${listName}: ${t}`); }
+  return (await r.json()).d;
+}
+
+/* ── PATCH (update) ─────────────────────────────────────────────── */
+async function spUpdateItem(listName, id, data) {
+  const token = await spGetToken();
+  const r = await fetch(
+    `${SP.siteUrl}/_api/web/lists/getbytitle('${listName}')/items(${id})`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Accept': 'application/json;odata=verbose',
+        'Content-Type': 'application/json;odata=verbose',
+        'X-RequestDigest': token,
+        'X-HTTP-Method': 'MERGE',
+        'IF-MATCH': '*',
+      },
+      body: JSON.stringify({ __metadata: { type: `SP.Data.${listName}ListItem` }, ...data })
+    }
+  );
+  if (!r.ok && r.status !== 204) throw new Error(`PATCH ${listName}(${id}): ${r.status}`);
+}
+
+/* ── DELETE ─────────────────────────────────────────────────────── */
+async function spDeleteItem(listName, id) {
+  const token = await spGetToken();
+  await fetch(
+    `${SP.siteUrl}/_api/web/lists/getbytitle('${listName}')/items(${id})`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'X-RequestDigest': token,
+        'X-HTTP-Method': 'DELETE',
+        'IF-MATCH': '*',
+      }
+    }
+  );
+}
+
+/* ══ DATA MAPPING ════════════════════════════════════════════════ */
+/* SP column names → app field names */
+
+function spRowToEvent(row) {
+  return {
+    id:          row.ID,
+    _spId:       row.ID,
+    name:        row.Title || '',
+    city:        row.Miasto || '',
+    type:        row.Typ || 'targi',
+    status:      row.Status || 'confirmed',
+    note:        row.Uwagi || '',
+    loadFrom:    row.ZaladunekOd || undefined,
+    loadTo:      row.ZaladunekDo || undefined,
+    mountFrom:   row.MontazOd || undefined,
+    mountTo:     row.MontazDo || undefined,
+    showFrom:    row.TargiOd || undefined,
+    showTo:      row.TargiDo || undefined,
+    demFrom:     row.DemontazOd || undefined,
+    demTo:       row.DemontazDo || undefined,
+    booths:      [],
+    trucks:      [],
+  };
+}
+
+function eventToSpRow(ev) {
+  return {
+    Title:        ev.name,
+    Miasto:       ev.city || '',
+    Typ:          ev.type || 'targi',
+    Status:       ev.status || 'confirmed',
+    Uwagi:        ev.note || '',
+    ZaladunekOd:  ev.loadFrom  || null,
+    ZaladunekDo:  ev.loadTo    || null,
+    MontazOd:     ev.mountFrom || null,
+    MontazDo:     ev.mountTo   || null,
+    TargiOd:      ev.showFrom  || null,
+    TargiDo:      ev.showTo    || null,
+    DemontazOd:   ev.demFrom   || null,
+    DemontazDo:   ev.demTo     || null,
+  };
+}
+
+function spRowToBooth(row) {
+  return {
+    _spId:    row.ID,
+    _eventId: row.EventID,
+    name:     row.Title || '',
+    size:     row.Powierzchnia || '',
+    hall:     row.Hala || '',
+    stand:    row.NrStoiska || '',
+  };
+}
+
+function spRowToLeave(row) {
+  return {
+    id:       row.ID,
+    _spId:    row.ID,
+    person:   row.Title || '',
+    from:     row.UrlopOd || '',
+    to:       row.UrlopDo || '',
+    active:   row.Aktywny !== false,
+  };
+}
+
+function spRowToTruck(row) {
+  return {
+    _spId:    row.ID,
+    _eventId: row.EventID,
+    date:     row.DataZaladunku || '',
+    contents: row.Zawartosc || '',
+    note:     row.Uwaga || '',
+  };
+}
+
+/* ══ LOAD ALL DATA FROM SHAREPOINT ══════════════════════════════ */
+async function spLoadAll() {
+  showSpStatus('Ładowanie danych z SharePoint…', 'loading');
+  try {
+    /* parallel fetch */
+    const [evRows, boothRows, truckRows, leaveRows] = await Promise.all([
+      spGetItems(SP.lists.events,
+        'Aktywny ne false',
+        'ID,Title,Miasto,Typ,Status,Uwagi,ZaladunekOd,ZaladunekDo,MontazOd,MontazDo,TargiOd,TargiDo,DemontazOd,DemontazDo'),
+      spGetItems(SP.lists.booths,  '', 'ID,EventID,Title,Powierzchnia,Hala,NrStoiska'),
+      spGetItems(SP.lists.trucks,  '', 'ID,EventID,DataZaladunku,Zawartosc,Uwaga'),
+      spGetItems(SP.lists.leaves,  '', 'ID,Title,UrlopOd,UrlopDo,Aktywny'),
+    ]);
+
+    /* map rows */
+    events = evRows.map(spRowToEvent);
+    leaves = leaveRows.map(spRowToLeave);
+
+    /* attach booths and trucks to their events */
+    const boothMap = {};
+    boothRows.forEach(r => {
+      if (!boothMap[r.EventID]) boothMap[r.EventID] = [];
+      boothMap[r.EventID].push(spRowToBooth(r));
+    });
+    const truckMap = {};
+    truckRows.forEach(r => {
+      if (!truckMap[r.EventID]) truckMap[r.EventID] = [];
+      truckMap[r.EventID].push(spRowToTruck(r));
+    });
+    events.forEach(ev => {
+      ev.booths = boothMap[ev._spId] || [];
+      ev.trucks = truckMap[ev._spId] || [];
+    });
+
+    showSpStatus(`✓ Zsynchronizowano — ${events.length} imprez, ${leaves.length} urlopów`, 'ok');
+    render();
+    refreshCityFilter();
+  } catch(e) {
+    showSpStatus('⚠ Błąd połączenia z SharePoint — tryb offline', 'error');
+    console.error('SP load error:', e);
+    /* fall back to localStorage */
+    loadFromLocalStorage();
+    render();
+  }
+}
+
+/* ══ SAVE EVENT TO SHAREPOINT ════════════════════════════════════ */
+async function spSaveEvent(ev, isEdit) {
+  if (!SP._connected || !SP._isEditor) {
+    alert('Brak uprawnień do edycji. Skontaktuj się z administratorem.');
+    return false;
+  }
+  const row = eventToSpRow(ev);
+  try {
+    if (isEdit && ev._spId) {
+      await spUpdateItem(SP.lists.events, ev._spId, row);
+    } else {
+      const created = await spCreateItem(SP.lists.events, row);
+      ev._spId = created.ID;
+      ev.id    = created.ID;
+    }
+    /* sync booths: delete old, create new */
+    if (ev._spId) {
+      const oldBooths = await spGetItems(SP.lists.booths, `EventID eq ${ev._spId}`, 'ID');
+      for (const ob of oldBooths) await spDeleteItem(SP.lists.booths, ob.ID);
+      for (const b of (ev.booths || [])) {
+        await spCreateItem(SP.lists.booths, {
+          Title: b.name, EventID: ev._spId,
+          Powierzchnia: b.size||'', Hala: b.hall||'', NrStoiska: b.stand||''
+        });
+      }
+      /* sync trucks */
+      const oldTrucks = await spGetItems(SP.lists.trucks, `EventID eq ${ev._spId}`, 'ID');
+      for (const ot of oldTrucks) await spDeleteItem(SP.lists.trucks, ot.ID);
+      for (const t of (ev.trucks || [])) {
+        await spCreateItem(SP.lists.trucks, {
+          Title: `TIR-${ev.name}`, EventID: ev._spId,
+          DataZaladunku: t.date||'', Zawartosc: t.contents||'', Uwaga: t.note||''
+        });
+      }
+    }
+    showSpStatus('✓ Zapisano', 'ok');
+    return true;
+  } catch(e) {
+    showSpStatus('⚠ Błąd zapisu: ' + e.message, 'error');
+    console.error('SP save error:', e);
+    return false;
+  }
+}
+
+async function spDeleteEvent(id) {
+  const ev = events.find(e => e.id === id || e._spId === id);
+  if (!ev || !ev._spId) return;
+  await spDeleteItem(SP.lists.events, ev._spId);
+  /* cascade delete booths + trucks */
+  const bs = await spGetItems(SP.lists.booths, `EventID eq ${ev._spId}`, 'ID');
+  for (const b of bs) await spDeleteItem(SP.lists.booths, b.ID);
+  const ts = await spGetItems(SP.lists.trucks, `EventID eq ${ev._spId}`, 'ID');
+  for (const t of ts) await spDeleteItem(SP.lists.trucks, t.ID);
+}
+
+async function spSaveLeave(lv, isEdit) {
+  const row = { Title: lv.person, UrlopOd: lv.from, UrlopDo: lv.to, Aktywny: true };
+  if (isEdit && lv._spId) {
+    await spUpdateItem(SP.lists.leaves, lv._spId, row);
+  } else {
+    const created = await spCreateItem(SP.lists.leaves, row);
+    lv._spId = created.ID;
+    lv.id    = created.ID;
+  }
+}
+
+/* ══ STATUS BAR ══════════════════════════════════════════════════ */
+function showSpStatus(msg, type) {
+  const el = document.getElementById('spStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'sp-status sp-' + type;
+}
+
+/* ══ OFFLINE FALLBACK ════════════════════════════════════════════ */
+function loadFromLocalStorage() {
+  const stored_ev = localStorage.getItem('ktg4_events');
+  const stored_lv = localStorage.getItem('ktg4_leaves');
+  if (stored_ev) { try { events = JSON.parse(stored_ev); } catch(e){} }
+  if (stored_lv) { try { leaves = JSON.parse(stored_lv); } catch(e){} }
+}
+
+/* ══ INIT SharePoint ═════════════════════════════════════════════ */
+async function spInit() {
+  const user = await spGetCurrentUser();
+  const statusEl = document.getElementById('spStatus');
+  if (user) {
+    showSpStatus(`Połączono jako ${user.email} ${user.isEditor ? '· edytor' : '· tylko odczyt'}`, 'ok');
+    /* update UI based on editor status */
+    if (!user.isEditor) {
+      document.querySelectorAll('.editor-only').forEach(el => el.style.display = 'none');
+    }
+    await spLoadAll();
+  } else {
+    showSpStatus('Tryb offline — dane lokalne', 'warn');
+    loadFromLocalStorage();
+    render();
+  }
+}
+
+let events=ls('events')||[
+  // cross-month example: load 29 May, mount 31 May, show 1 June
+  {id:1,name:'PARIS / SBC',city:'Paryż',type:'targi',status:'confirmed',
+   booths:[{name:'BetConstruct',size:'240m²'},{name:'Parimatch',size:'120m²'}],
+   loadFrom:'2026-05-29',loadTo:'2026-05-30',
+   mountFrom:'2026-05-31',mountTo:'2026-06-01',
+   showFrom:'2026-06-01',showTo:'2026-06-03',
+   demFrom:'2026-06-04',demTo:'2026-06-05'},
+  {id:2,name:'Madrid',city:'Madryt',type:'targi',status:'confirmed',booths:[],
+   mountFrom:'2026-06-08',mountTo:'2026-06-09',
+   showFrom:'2026-06-08',showTo:'2026-06-10',
+   demFrom:'2026-06-11',demTo:'2026-06-11'},
+  {id:3,name:'Amsterdam',city:'Amsterdam',type:'targi',status:'confirmed',booths:[],
+   mountFrom:'2026-06-10',mountTo:'2026-06-11',
+   showFrom:'2026-06-11',showTo:'2026-06-13',
+   demFrom:'2026-06-14',demTo:'2026-06-14'},
+  {id:4,name:'iGB London',city:'Londyn',type:'targi',status:'confirmed',
+   booths:[{name:'Bet365',size:'400m²'},{name:'Flutter',size:'320m²'},{name:'Entain',size:'280m²'},{name:'Kindred',size:'200m²'}],
+   loadFrom:'2026-06-15',loadTo:'2026-06-18',
+   showFrom:'2026-06-22',showTo:'2026-06-25',
+   demFrom:'2026-06-25',demTo:'2026-06-26'},
+  {id:5,name:'EMV Kolonia',city:'Kolonia',type:'targi',status:'confirmed',booths:[],
+   mountFrom:'2026-06-17',mountTo:'2026-06-18',
+   showFrom:'2026-06-18',showTo:'2026-06-22',
+   demFrom:'2026-06-24',demTo:'2026-06-24'},
+  // cross-month: demontaz wraps into July
+  {id:6,name:'SPOGA',city:'Kolonia',type:'targi',status:'forecast',booths:[],
+   mountFrom:'2026-06-28',mountTo:'2026-06-29',
+   showFrom:'2026-06-29',showTo:'2026-07-01',
+   demFrom:'2026-07-02',demTo:'2026-07-03'},
+  {id:7,name:'DMEXCO',city:'Kolonia',type:'targi',status:'forecast',booths:[],
+   mountFrom:'2026-09-22',mountTo:'2026-09-22',
+   showFrom:'2026-09-23',showTo:'2026-09-24',
+   demFrom:'2026-09-25',demTo:'2026-09-25'},
+  {id:8,name:'ICE Barcelona',city:'Barcelona',type:'targi',status:'confirmed',
+   booths:[{name:'BetConstruct',size:'480m²'},{name:'SoftSwiss',size:'240m²'},{name:'Altenar',size:'180m²'},{name:'Gaming Corps',size:'96m²'},{name:'Interblock',size:'120m²'}],
+   loadFrom:'2027-01-26',loadTo:'2027-01-27',
+   mountFrom:'2027-01-27',mountTo:'2027-01-28',
+   showFrom:'2027-01-28',showTo:'2027-01-30',
+   demFrom:'2027-01-31',demTo:'2027-01-31'},
+];
+let leaves=ls('leaves')||[
+  {id:1,person:'Robert',from:'2026-06-14',to:'2026-06-30',active:true},
+  {id:2,person:'Dorota',from:'2026-06-22',to:'2026-06-24',active:true},
+];
+let year=ls('year')||2026;
+let month=ls('month')||6;
+let openBooths={};
+
+function saveAll(){
+  lss('events',events);lss('leaves',leaves);lss('year',year);lss('month',month);
+  const n=new Date();
+  const el=document.getElementById('lastUpdate');
+  if(el)el.textContent='Ostatnia aktualizacja:\n'+n.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+n.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ══════ DATE UTILS ═════════════════════════════════════════ */
+function dim(y,m){return new Date(y,m,0).getDate()}
+function dow(y,m,d){const w=new Date(y,m-1,d).getDay();return w===0?6:w-1}
+function fmt(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function inR(s,f,t){return f&&t&&s>=f&&s<=t}
+function isToday(y,m,d){return y===NOW.getFullYear()&&m===NOW.getMonth()+1&&d===NOW.getDate()}
+
+/* given a date string, return {y,m,d} */
+function parseDs(s){if(!s)return null;const p=s.split('-');return{y:+p[0],m:+p[1],d:+p[2]}}
+
+/* For an event, get the FULL span: earliest start → latest end */
+function evFullSpan(ev){
+  const dates=[ev.loadFrom,ev.mountFrom,ev.showFrom,ev.demFrom,ev.loadTo,ev.mountTo,ev.showTo,ev.demTo].filter(Boolean);
+  if(!dates.length)return null;
+  return{from:dates.reduce((a,b)=>a<b?a:b),to:dates.reduce((a,b)=>a>b?a:b)};
+}
+
+/* Does event touch this year-month? */
+function evTouchesMonth(ev,y,m){
+  const span=evFullSpan(ev);if(!span)return false;
+  const mStart=fmt(y,m,1);const mEnd=fmt(y,m,dim(y,m));
+  return span.from<=mEnd&&span.to>=mStart;
+}
+
+/* Get the phase colour class for a specific date string */
+function phaseForDate(ev,ds,confirmed){
+  const sfx=confirmed?'':'f';
+  // order matters: demontaz last so it overrides show if same day
+  if(inR(ds,ev.loadFrom,ev.loadTo))return'bar-load'+(sfx?'-f':'');
+  if(inR(ds,ev.mountFrom,ev.mountTo))return'bar-mount'+(sfx?'-f':'');
+  if(inR(ds,ev.showFrom,ev.showTo))return'bar-show'+(sfx?'-f':'');
+  if(inR(ds,ev.demFrom,ev.demTo))return'bar-dem'+(sfx?'-f':'');
+  return null;
+}
+// confirmed-aware version
+function phaseClass(ev,ds){return phaseForDate(ev,ds,ev.status==='confirmed')}
+
+/* Returns array of active phases for a date — detects show+dem overlap */
+function phasesForDate(ev,ds){
+  const c=ev.status==='confirmed';
+  const sfx=c?'':'f';
+  const phases=[];
+  if(inR(ds,ev.loadFrom,ev.loadTo))phases.push('load'+sfx);
+  if(inR(ds,ev.mountFrom,ev.mountTo))phases.push('mount'+sfx);
+  if(inR(ds,ev.showFrom,ev.showTo))phases.push('show'+sfx);
+  if(inR(ds,ev.demFrom,ev.demTo))phases.push('dem'+sfx);
+  return phases;
+}
+
+/* ══════ SINGLE-ROW BAR RENDERER ════════════════════════════
+   For a given event and a single day cell, return the segment HTML.
+   Handles: start/end rounding, cross-month arrows, dem X marks.
+*/
+function renderBarSegment(ev,ds,d,nd,y,m){
+  const phases=phasesForDate(ev,ds);
+  if(!phases.length)return'';
+  const conf=ev.status==='confirmed';
+  const span=evFullSpan(ev);
+  const isAbsFirst=ds===span.from;
+  const isAbsLast=ds===span.to;
+  const prevDs=d>1?fmt(y,m,d-1):null;
+  const nextDs=d<nd?fmt(y,m,d+1):null;
+  const prevPhases=prevDs?phasesForDate(ev,prevDs):[];
+  const nextPhases=nextDs?phasesForDate(ev,nextDs):[];
+  const isFirstInMonth=d===1||!prevPhases.length;
+  const isLastInMonth=d===nd||!nextPhases.length;
+  const overflowPrev=!isAbsFirst&&d===1;
+  const overflowNext=!isAbsLast&&d===nd;
+  const rL=isAbsFirst||isFirstInMonth;
+  const rR=(isAbsLast||isLastInMonth)&&!(phases.includes('showf')||phases.includes('show'));
+
+  /* ── SPLIT CELL: show + dem on same day ── */
+  const hasShow=phases.some(p=>p.startsWith('show'));
+  const hasDem=phases.some(p=>p.startsWith('dem'));
+  const showCls=conf?'bar-show':'bar-show-f';
+  const demCls=conf?'bar-dem':'bar-dem-f';
+
+  if(hasShow&&hasDem){
+    const lx=overflowPrev?0:1;
+    const rx=overflowNext?0:1;
+    /* left half = red (show), right half = grey (dem) */
+    const rleft=rL?'border-radius:3px 0 0 3px':'border-radius:0';
+    const rright=rR||true?'border-radius:0 3px 3px 0':'border-radius:0';
+    let html='';
+    /* show half */
+    html+=`<div class="${showCls}" style="position:absolute;top:4px;bottom:4px;left:${lx}px;right:50%;${rleft}"></div>`;
+    /* dem half */
+    html+=`<div class="${demCls}" style="position:absolute;top:4px;bottom:4px;left:50%;right:${rx}px;${rright};display:flex;align-items:center;justify-content:center">`;
+    html+=`<span style="font-size:9px;font-weight:800;color:${conf?'#333':'#aaa'}">x</span></div>`;
+    /* label on show half if first show day */
+    /* In split cell: label on left (show) half if this is first visible show day */
+    const prevShowInSplit=d>1&&phasesForDate(ev,fmt(y,m,d-1)).some(p=>p.startsWith('show'));
+    if(!prevShowInSplit){
+      html+=`<div class="bar-lbl${!conf?' bar-lbl-dk':''}" style="z-index:3;right:52%">${ev.name}</div>`;
+    }
+    if(overflowPrev)html+=`<div style="position:absolute;left:0;top:4px;bottom:4px;width:7px;background:${getColHex('bar-show')};clip-path:polygon(100% 0,100% 100%,0 50%);z-index:4"></div>`;
+    if(overflowNext)html+=`<div style="position:absolute;right:0;top:4px;bottom:4px;width:7px;background:${getColHex(demCls)};clip-path:polygon(0 0,0 100%,100% 50%);z-index:4"></div>`;
+    return html;
+  }
+
+  /* ── NORMAL single-phase cell ── */
+  const cls=phases[0].startsWith('load')?('bar-load'+(conf?'':'-f')):
+            phases[0].startsWith('mount')?('bar-mount'+(conf?'':'-f')):
+            phases[0].startsWith('show')?('bar-show'+(conf?'':'-f')):
+            ('bar-dem'+(conf?'':'-f'));
+
+  const radius=rL&&rR?'r-both':rL?'r-left':rR?'r-right':'r-none';
+  let style=`left:${overflowPrev?0:1}px;right:${overflowNext?0:1}px;`;
+  let inner='';
+  if(cls==='bar-dem'||cls==='bar-dem-f'){
+    inner=`<span style="font-size:10px;font-weight:800;color:${conf?'#333':'#aaa'}">x</span>`;
+  }
+  let labelHtml='';
+  const isShowPhase=(cls==='bar-show'||cls==='bar-show-f');
+  if(isShowPhase){
+    /* First visible show-day = no show-phase on the previous day */
+    const prevIsShow=prevPhases.some(p=>p.startsWith('show'));
+    if(!prevIsShow){
+      labelHtml=`<div class="bar-lbl${!conf?' bar-lbl-dk':''}" style="z-index:3">${ev.name}</div>`;
+    }
+  }
+  let arrows='';
+  if(overflowPrev)arrows+=`<div style="position:absolute;left:0;top:4px;bottom:4px;width:7px;background:${getColHex(cls)};clip-path:polygon(100% 0,100% 100%,0 50%);z-index:4"></div>`;
+  if(overflowNext)arrows+=`<div style="position:absolute;right:0;top:4px;bottom:4px;width:7px;background:${getColHex(cls)};clip-path:polygon(0 0,0 100%,100% 50%);z-index:4"></div>`;
+  return`<div class="ev-bar ${cls} ${radius}" style="position:absolute;top:5px;bottom:5px;${style}">${inner}</div>${labelHtml}${arrows}`;
+}
+
+function getColHex(cls){
+  const m={'bar-load':'#00b050','bar-mount':'#00b0f0','bar-show':'#ff0000','bar-dem':'#b0b0b0',
+           'bar-load-f':'#c6efce','bar-mount-f':'#bdd7ee','bar-show-f':'#ffcccc','bar-dem-f':'#e5e5e5'};
+  return m[cls]||'#888';
+}
+
+/* ══════ FILTERS ════════════════════════════════════════════ */
+function filteredEvs(extraYm){
+  const fc=document.getElementById('fCity').value;
+  const fs=document.getElementById('fStatus').value;
+  const ft=document.getElementById('fType').value;
+  return events.filter(e=>{
+    if(fc&&e.city!==fc)return false;
+    if(fs&&e.status!==fs)return false;
+    if(ft&&e.type!==ft)return false;
+    return true;
+  });
+}
+
+/* ══════ MONTHLY VIEW ═══════════════════════════════════════ */
+function buildMonthlyHtml(yr,mo){
+  const nd=dim(yr,mo);
+  const showLeave=document.getElementById('cbLeave').checked;
+  const showHol=document.getElementById('cbHol').checked;
+  const holMap=showHol?getHolMap(yr,mo):{};
+  const ym=yr+'-'+String(mo).padStart(2,'0');
+
+  const evs=filteredEvs().filter(e=>evTouchesMonth(e,yr,mo));
+
+  let h=`<div class="cal-wrap"><div class="cal-title">${MONTHS[mo-1].toUpperCase()} ${yr}</div>`;
+  h+=`<div style="overflow-x:auto"><table class="cal-table">`;
+
+  // colgroup
+  h+=`<colgroup><col class="col-lbl">`;
+  for(let d=1;d<=nd;d++)h+=`<col class="col-day">`;
+  h+=`</colgroup>`;
+
+  // day number row
+  h+=`<tr><th class="hdr-lbl">IMPREZA / MIASTO</th>`;
+  for(let d=1;d<=nd;d++){
+    const wd=dow(yr,mo,d);
+    const hol=holMap[d];const isPL=isPlHol(hol);
+    const td=isToday(yr,mo,d);
+    const sc=wd===6?'sun':wd===5?'sat':'';
+    const hc=showHol&&isPL?'hol-pl':'';
+    const tc=td?'today-num':'';
+    h+=`<th class="hdr-num ${sc} ${hc} ${tc}">${d}`;
+    if(showHol&&hol){
+      const isPl2=isPlHol(hol);
+      h+=`<div class="hdot ${isPl2?'hdot-pl':'hdot-eu'}"></div>`;
+      h+=`<div class="htip">${holTip(hol,'')}</div>`;
+    }
+    h+=`</th>`;
+  }
+  h+=`</tr>`;
+
+  // day name row
+  h+=`<tr><th class="hdr-lbl" style="height:18px"></th>`;
+  for(let d=1;d<=nd;d++){
+    const wd=dow(yr,mo,d);
+    const hol=holMap[d];const isPL=isPlHol(hol);
+    const td=isToday(yr,mo,d);
+    const sc=wd===6?'sun':wd===5?'sat':'';
+    const hc=showHol&&isPL?'hol-pl':'';
+    const tc=td?'today-col':'';
+    h+=`<th class="hdr-day ${sc} ${hc} ${tc}">${DAYS[wd]}</th>`;
+  }
+  h+=`</tr>`;
+
+  // section: imprezy
+  if(evs.length){
+    h+=`<tr class="sec-hdr"><td colspan="${nd+1}">IMPREZY I MONTAŻE</td></tr>`;
+  }
+
+  evs.forEach(ev=>{
+    const conf=ev.status==='confirmed';
+    const span=evFullSpan(ev);
+    const badge=conf?`<span class="bc">✓</span>`:`<span class="bf">~</span>`;
+    const prevMonth=span&&span.from<fmt(yr,mo,1);
+    const nextMonth=span&&span.to>fmt(yr,mo,nd);
+    const prevBadge=prevMonth?`<span class="ov-badge prev">← ${MONTHS_S[mo<=1?11:mo-2]}</span>`:'';
+    const nextBadge=nextMonth?`<span class="ov-badge next">${MONTHS_S[mo>=12?0:mo]} →</span>`:'';
+    const bc=(ev.booths&&ev.booths.length)?`<span class="booth-cnt" onclick="event.stopPropagation();toggleBooths(${ev.id})">${ev.booths.length}× stoisk</span>`:'';
+    const citySpan=`<span style="font-size:9px;color:#9ca3af;font-weight:400;margin-left:3px">${ev.city||''}</span>`;
+
+    h+=`<tr>`;
+    h+=`<td class="ev-lbl-cell">`;
+    h+=`<button class="btn-ed" onclick="editEvent(${ev.id})"><i class="ti ti-pencil"></i></button>`;
+    h+=`<span style="overflow:hidden;text-overflow:ellipsis">${ev.name}${citySpan}${badge}${bc}${prevBadge}${nextBadge}</span>`;
+    h+=`</td>`;
+
+    for(let d=1;d<=nd;d++){
+      const ds=fmt(yr,mo,d);
+      const hol=holMap[d];const isPL=isPlHol(hol);
+      const td2=isToday(yr,mo,d);
+      const hc=showHol&&isPL?'hol-pl-cell':'';
+      const tc=td2?'today-col':'';
+      h+=`<td class="ev-day-cell ${hc} ${tc}" data-ds="${ds}" data-evid="${ev.id}">`;
+      if(showHol&&hol){
+        const city=ev.city;
+        const cc=CITY_CC[city]||'pl';
+        if(hol.all[cc]||hol.all.pl){
+          h+=`<div class="hdot ${isPlHol(hol)?'hdot-pl':'hdot-eu'}" style="z-index:5"></div>`;
+          h+=`<div class="htip">${holTip(hol,city)}</div>`;
+        }
+      }
+      h+=renderBarSegment(ev,ds,d,nd,yr,mo);
+      h+=`</td>`;
+    }
+    h+=`</tr>`;
+
+    // booths expandable row
+    if(openBooths[ev.id]&&ev.booths&&ev.booths.length){
+      h+=`<tr class="booths-row"><td colspan="${nd+1}">`;
+      h+=`<strong style="font-size:10px">Stoiska — ${ev.name}:</strong>`;
+      h+=`<div class="booth-chips">`;
+      ev.booths.forEach(b=>{
+        h+=`<div class="booth-chip">${b.name}${b.size?' <span style="color:#64748b">'+b.size+'</span>':''}</div>`;
+      });
+      h+=`</div></td></tr>`;
+    }
+  });
+
+  // section: leaves
+  if(showLeave){
+    const ym0=new Date(yr,mo-1,1),ym1=new Date(yr,mo,0);
+    const vis=leaves.filter(l=>l.active&&new Date(l.from)<=ym1&&new Date(l.to)>=ym0);
+    if(vis.length){
+      h+=`<tr class="sec-hdr"><td colspan="${nd+1}">URLOPY</td></tr>`;
+      vis.forEach(lv=>{
+        h+=`<tr><td class="ev-lbl-cell" style="color:#6d28d9">${lv.person}</td>`;
+        for(let d=1;d<=nd;d++){
+          const ds=fmt(yr,mo,d);
+          const td2=isToday(yr,mo,d);
+          h+=`<td class="ev-day-cell ${td2?'today-col':''}">`;
+          if(inR(ds,lv.from,lv.to)){
+            const isAbsF=ds===lv.from;const isAbsL=ds===lv.to;
+            const inMF=d===1&&!isAbsF;const inML=d===nd&&!isAbsL;
+            const rL=isAbsF||(!isAbsF&&d===1);const rR=isAbsL||(!isAbsL&&d===nd);
+            const rc=rL&&rR?'r-both':rL?'r-left':rR?'r-right':'r-none';
+            h+=`<div class="ev-bar bar-leave ${rc}" style="position:absolute;top:4px;bottom:4px;left:${d===1&&!isAbsF?0:1}px;right:${d===nd&&!isAbsL?0:1}px"></div>`;
+            if((isAbsF||d===1))h+=`<div class="bar-lbl">${lv.person}</div>`;
+          }
+          h+=`</td>`;
+        }
+        h+=`</tr>`;
+      });
+    }
+  }
+
+  // blank rows for manual drag-select
+  const nBlank=parseInt((document.getElementById('selBlankRows')||{value:'2'}).value)||2;
+  if(nBlank>0){
+    h+=`<tr class="sec-hdr"><td colspan="${nd+1}" style="color:#bbb;letter-spacing:.3px">WOLNE WIERSZE — przeciągnij myszką aby dodać imprezę</td></tr>`;
+    for(let ri=0;ri<nBlank;ri++){
+      const blankId=-(yr*10000+mo*100+ri+1); // negative = blank row sentinel
+      h+=`<tr data-evid="${blankId}">`;
+      h+=`<td class="ev-lbl-cell" style="color:#ccc;font-size:10px;font-style:italic">wiersz ${ri+1}</td>`;
+      for(let d=1;d<=nd;d++){
+        const ds=fmt(yr,mo,d);
+        const wd=dow(yr,mo,d);
+        const hc=showHol&&isPlHol(holMap[d])?'hol-pl-cell':'';
+        const tc=isToday(yr,mo,d)?'today-col':'';
+        h+=`<td class="ev-day-cell ${hc} ${tc}" data-ds="${ds}" data-evid="${blankId}"></td>`;
+      }
+      h+=`</tr>`;
+    }
+  }
+
+  h+=`</table></div>`;
+  h+=`<div class="legend">
+    <div class="leg-i"><div class="lsw" style="background:#00b050"></div>Załadunek</div>
+    <div class="leg-i"><div class="lsw" style="background:#00b0f0"></div>Montaż</div>
+    <div class="leg-i"><div class="lsw" style="background:#ff0000"></div>Targi</div>
+    <div class="leg-i"><div class="lx">x</div>Demontaż</div>
+    <div class="leg-i"><div style="width:18px;height:11px;border-radius:2px;overflow:hidden;display:flex"><div style="flex:1;background:#ff0000"></div><div style="flex:1;background:#b0b0b0;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:800;color:#333">x</div></div>Targi+Dem</div>
+    <div class="leg-i"><div class="lsw" style="background:#7030a0"></div>Urlop</div>
+    <div class="leg-i"><div class="lsw" style="background:#c6efce;border:1px solid #ccc"></div>Prognoza</div>
+    <div class="leg-i"><div style="width:8px;height:8px;background:#dc2626;border-radius:50%;display:inline-block"></div>Święto PL</div>
+    <div class="leg-i"><div style="width:8px;height:8px;background:#f59e0b;border-radius:50%;display:inline-block"></div>Święto EU</div>
+  </div></div>`;
+  return h;
+}
+
+/* ══════ MULTI-MONTH VIEW ═══════════════════════════════════ */
+function buildMultiMonth(numM){
+  const showLeave=document.getElementById('cbLeave').checked;
+  const showHol=document.getElementById('cbHol').checked;
+
+  const mList=[];
+  for(let i=0;i<numM;i++){
+    let m=month+i,y=year;
+    while(m>12){m-=12;y++;}
+    mList.push({y,m});
+  }
+  const allDays=[];
+  const mSpans=[];
+  mList.forEach(({y,m})=>{
+    const nd=dim(y,m);const si=allDays.length;
+    for(let d=1;d<=nd;d++)allDays.push({y,m,d,str:fmt(y,m,d)});
+    mSpans.push({y,m,nd,si});
+  });
+  const totalD=allDays.length;
+
+  const evs=filteredEvs().filter(e=>{
+    const sp=evFullSpan(e);if(!sp)return false;
+    const first=mList[0];const last=mList[mList.length-1];
+    const mStart=fmt(first.y,first.m,1);
+    const mEnd=fmt(last.y,last.m,dim(last.y,last.m));
+    return sp.from<=mEnd&&sp.to>=mStart;
+  });
+
+  const holMaps={};
+  if(showHol)mList.forEach(({y,m})=>{holMaps[y+'-'+m]=getHolMap(y,m);});
+
+  const CW=numM<=3?26:18;const LW=130;
+  let h=`<div class="cal-wrap">`;
+  const title=numM===3
+    ?`Kwartał od ${MONTHS_S[month-1].toUpperCase()} ${year}`
+    :`Półrocze od ${MONTHS_S[month-1].toUpperCase()} ${year}`;
+  h+=`<div class="cal-title">${title}</div>`;
+  h+=`<div style="overflow-x:auto"><table class="cal-table" style="table-layout:fixed">`;
+  h+=`<colgroup><col style="width:${LW}px;min-width:${LW}px">`;
+  for(let i=0;i<totalD;i++)h+=`<col style="width:${CW}px;min-width:${CW}px">`;
+  h+=`</colgroup>`;
+
+  // month header row
+  h+=`<tr><th class="hdr-lbl" style="height:24px;border-bottom:2px solid #374151">IMPREZA</th>`;
+  mSpans.forEach(({y,m,nd})=>{
+    h+=`<th colspan="${nd}" style="text-align:center;font-size:11px;font-weight:700;background:#00BCBC;color:#fff;border-right:2px solid #007070;border-bottom:2px solid #374151;height:24px">${MONTHS_S[m-1].toUpperCase()} ${y}</th>`;
+  });
+  h+=`</tr>`;
+
+  // day row
+  h+=`<tr><th class="hdr-lbl" style="height:20px"></th>`;
+  allDays.forEach(({y,m,d})=>{
+    const hm=holMaps[y+'-'+m]||{};const hol=hm[d];
+    const wd=dow(y,m,d);const isPL=isPlHol(hol);
+    const td=isToday(y,m,d);
+    const isLastOfMonth=d===dim(y,m);
+    const sc=wd===6?'sun':wd===5?'sat':'';
+    const hc=showHol&&isPL?'hol-pl':'';
+    const tc=td?'today-num':'';
+    const rb=isLastOfMonth?'border-right:2px solid #374151!important':'';
+    h+=`<th class="hdr-num ${sc} ${hc} ${tc}" style="font-size:${CW<22?'10':'13'}px;height:24px;line-height:24px;background:#fff;${rb}">${d}</th>`;
+  });
+  h+=`</tr>`;
+
+  // events
+  evs.forEach(ev=>{
+    const conf=ev.status==='confirmed';
+    const badge=conf?`<span class="bc">✓</span>`:`<span class="bf">~</span>`;
+    const bc=(ev.booths&&ev.booths.length)?`<span class="booth-cnt">${ev.booths.length}×</span>`:'';
+    h+=`<tr><td class="ev-lbl-cell">${ev.name}<span style="font-size:9px;color:#9ca3af;margin-left:2px">${ev.city||''}</span>${badge}${bc}</td>`;
+    allDays.forEach(({y,m,d,str})=>{
+      const hm=holMaps[y+'-'+m]||{};const hol=hm[d];
+      const isPL=isPlHol(hol);
+      const nd=dim(y,m);
+      const td=isToday(y,m,d);
+      const isLastOfMonth=d===nd;
+      const hc=showHol&&isPL?'hol-pl-cell':'';
+      const tc=td?'today-col':'';
+      const rb=isLastOfMonth?'border-right:2px solid #374151':'';
+      h+=`<td class="ev-day-cell ${hc} ${tc}" style="${rb}">`;
+      h+=renderBarSegment(ev,str,d,nd,y,m);
+      h+=`</td>`;
+    });
+    h+=`</tr>`;
+  });
+
+  // leaves
+  if(showLeave){
+    const first=mList[0];const last=mList[mList.length-1];
+    const mStart=fmt(first.y,first.m,1);
+    const mEnd=fmt(last.y,last.m,dim(last.y,last.m));
+    const vis=leaves.filter(l=>l.active&&l.from<=mEnd&&l.to>=mStart);
+    if(vis.length){
+      h+=`<tr class="sec-hdr"><td colspan="${totalD+1}">URLOPY</td></tr>`;
+      vis.forEach(lv=>{
+        h+=`<tr><td class="ev-lbl-cell" style="color:#6d28d9">${lv.person}</td>`;
+        allDays.forEach(({y,m,d,str})=>{
+          const nd=dim(y,m);const td=isToday(y,m,d);
+          h+=`<td class="ev-day-cell ${td?'today-col':''}">`;
+          if(inR(str,lv.from,lv.to)){
+            const iF=str===lv.from;const iL=str===lv.to;
+            const rL=iF||(d===1&&!iF);const rR=iL||(d===nd&&!iL);
+            const rc=rL&&rR?'r-both':rL?'r-left':rR?'r-right':'r-none';
+            h+=`<div class="ev-bar bar-leave ${rc}" style="position:absolute;top:4px;bottom:4px;left:${d===1&&!iF?0:1}px;right:${d===nd&&!iL?0:1}px"></div>`;
+            if(iF||d===1)h+=`<div class="bar-lbl" style="font-size:9px">${lv.person}</div>`;
+          }
+          h+=`</td>`;
+        });
+        h+=`</tr>`;
+      });
+    }
+  }
+
+  h+=`</table></div></div>`;
+  document.getElementById('mainArea').innerHTML=h;
+}
+
+/* ══════ STACKED MONTHS VIEW ════════════════════════════════ */
+function buildStacked(numMonths){
+  let html='';
+  for(let i=0;i<numMonths;i++){
+    let mo=month+i, yr=year;
+    while(mo>12){mo-=12;yr++;}
+    html+=`<div class="month-block" data-year="${yr}" data-month="${mo}">${buildMonthlyHtml(yr,mo)}</div>`;
+  }
+  document.getElementById('mainArea').innerHTML=html;
+  attachDragListeners();
+  autoScale();
+}
+
+/* ══════ CONTROLS ═══════════════════════════════════════════ */
+function switchView(v){
+  currentView=v;
+  ['stack','q','h'].forEach(id=>{
+    const el=document.getElementById('tab-'+id);
+    if(el)el.classList.remove('active');
+  });
+  const tab=document.getElementById('tab-'+v);
+  if(tab)tab.classList.add('active');
+  render();
+}
+function render(){
+  if(currentView==='stack'){
+    const n=parseInt(document.getElementById('selNumMonths').value)||3;
+    buildStacked(n);
+  } else if(currentView==='quarter'){
+    buildMultiMonth(3);
+  } else {
+    buildMultiMonth(6);
+  }
+}
+function toggleBooths(id){openBooths[id]=!openBooths[id];render();}
+
+/* ══════ MODALS ═════════════════════════════════════════════ */
+let editingBooths=[];
+let editingTrucks=[];
+function holWarnHtml(city){
+  if(!city)return'';
+  const cc=CITY_CC[city];if(!cc)return'';
+  return`<div class="hol-warn"><i class="ti ti-alert-triangle"></i> Kraj: ${FLAG[cc]||cc} ${city} — sprawdź lokalne święta.</div>`;
+}
+function openAddEvent(){
+  editingBooths=[];
+  editingTrucks=[];
+  document.getElementById('modalBox').innerHTML=eventFormHtml({id:Date.now(),status:'confirmed',booths:[]},false);
+  document.getElementById('modalBg').classList.add('open');
+}
+function editEvent(id){
+  const ev=events.find(e=>e.id===id);if(!ev)return;
+  editingBooths=JSON.parse(JSON.stringify(ev.booths||[]));
+  editingTrucks=JSON.parse(JSON.stringify(ev.trucks||[]));
+  document.getElementById('modalBox').innerHTML=eventFormHtml(ev,true);
+  document.getElementById('modalBg').classList.add('open');
+}
+function eventFormHtml(ev,isEdit){
+  const boothRows=editingBooths.map((b,i)=>`
+    <div class="booth-row"><span style="flex:1"><strong>${b.name}</strong>${b.size?' — '+b.size:''}</span>
+    <button class="booth-del" onclick="deleteBooth(${i})"><i class="ti ti-x"></i></button></div>`).join('');
+  return`<h2>${isEdit?'Edytuj':'Nowe'} wydarzenie</h2>
+  <div class="fd2">
+    <div class="frow2"><label>Nazwa imprezy *</label><input id="fi-name" value="${ev.name||''}"></div>
+    <div class="frow2"><label>Miasto</label><input id="fi-city" value="${ev.city||''}" oninput="updWarn(this.value)"></div>
+  </div>
+  <div class="fd2">
+    <div class="frow2"><label>Typ</label>
+      <select id="fi-type"><option value="targi"${ev.type==='targi'?' selected':''}>Targi</option>
+        <option value="kongres"${ev.type==='kongres'?' selected':''}>Kongres</option>
+        <option value="roadshow"${ev.type==='roadshow'?' selected':''}>Roadshow</option>
+        <option value="showroom"${ev.type==='showroom'?' selected':''}>Showroom</option>
+        <option value="instalacja"${ev.type==='instalacja'?' selected':''}>Instalacja</option>
+        <option value="inne"${ev.type==='inne'?' selected':''}>Inne</option></select></div>
+    <div class="frow2"><label>Status</label>
+      <select id="fi-status"><option value="confirmed"${ev.status!=='forecast'?' selected':''}>✓ Potwierdzone</option>
+        <option value="forecast"${ev.status==='forecast'?' selected':''}>~ Prognoza</option></select></div>
+  </div>
+  <div id="holWarnWrap">${holWarnHtml(ev.city)}</div>
+  <div class="pblock" style="border-left:3px solid #00b050">
+    <h4><span style="display:inline-block;width:10px;height:10px;background:#00b050;border-radius:2px;margin-right:4px"></span>Załadunek</h4>
+    <div class="fd2">
+      <div class="frow2"><label>Od</label><input type="date" id="fi-lf" value="${ev.loadFrom||''}"></div>
+      <div class="frow2"><label>Do</label><input type="date" id="fi-lt" value="${ev.loadTo||''}"></div>
+    </div></div>
+  <div class="pblock" style="border-left:3px solid #00b0f0">
+    <h4><span style="display:inline-block;width:10px;height:10px;background:#00b0f0;border-radius:2px;margin-right:4px"></span>Montaż</h4>
+    <div class="fd2">
+      <div class="frow2"><label>Od</label><input type="date" id="fi-mf" value="${ev.mountFrom||''}"></div>
+      <div class="frow2"><label>Do</label><input type="date" id="fi-mt" value="${ev.mountTo||''}"></div>
+    </div></div>
+  <div class="pblock" style="border-left:3px solid #ff0000">
+    <h4><span style="display:inline-block;width:10px;height:10px;background:#ff0000;border-radius:2px;margin-right:4px"></span>Targi</h4>
+    <div class="fd2">
+      <div class="frow2"><label>Od</label><input type="date" id="fi-sf" value="${ev.showFrom||''}"></div>
+      <div class="frow2"><label>Do</label><input type="date" id="fi-st" value="${ev.showTo||''}"></div>
+    </div></div>
+  <div class="pblock" style="border-left:3px solid #b0b0b0">
+    <h4><span style="display:inline-block;width:10px;height:10px;background:#b0b0b0;border-radius:2px;margin-right:4px"></span>Demontaż</h4>
+    <div class="fd2">
+      <div class="frow2"><label>Od</label><input type="date" id="fi-df" value="${ev.demFrom||''}"></div>
+      <div class="frow2"><label>Do</label><input type="date" id="fi-dt" value="${ev.demTo||''}"></div>
+    </div></div>
+  <div class="pblock" style="border-left:3px solid #0369a1">
+    <h4><i class="ti ti-building-store" style="font-size:12px;margin-right:4px"></i>Stoiska <span id="booth-count">(${editingBooths.length})</span></h4>
+    <div class="booth-list" id="boothList" style="${editingBooths.length?'':'display:none'}">${boothRows}</div>
+    <div class="add-booth-row" style="margin-top:${editingBooths.length?'6':'0'}px;flex-wrap:wrap;gap:4px">
+      <input id="booth-name" placeholder="Klient / nazwa stoiska" style="flex:2;min-width:110px">
+      <input id="booth-size" placeholder="Pow. m²" style="max-width:72px">
+      <input id="booth-hall" placeholder="Hala" style="max-width:52px">
+      <input id="booth-stand" placeholder="Nr stoiska" style="max-width:72px">
+      <button class="btn-ab" onclick="addBooth()"><i class="ti ti-plus"></i> Dodaj</button>
+    </div></div>
+  <div class="pblock" style="border-left:3px solid #f59e0b">
+    <h4><span style="display:inline-block;width:10px;height:10px;background:#f59e0b;border-radius:2px;margin-right:4px"></span>TIR-y / załadunki <span id="truck-count">(${(ev.trucks||[]).length})</span></h4>
+    <div class="booth-list" id="truckList" style="${(ev.trucks&&ev.trucks.length)?'':'display:none'}">${(ev.trucks||[]).map((t,i)=>`
+      <div class="booth-row">
+        <span style="flex:1">
+          <strong>TIR ${i+1}</strong>
+          ${t.date?' <span style="color:#6b7280;font-size:10px">'+t.date+'</span>':''}
+          ${t.contents?' — <span style="color:#374151">'+t.contents+'</span>':''}
+          ${t.note?' <span style="color:#9ca3af;font-size:9px;font-style:italic">'+t.note+'</span>':''}
+        </span>
+        <button class="booth-del" onclick="deleteTruck(${i})"><i class="ti ti-x"></i></button>
+      </div>`).join('')}
+    </div>
+    <div class="add-booth-row" style="margin-top:${(ev.trucks&&ev.trucks.length)?'6':'0'}px;flex-wrap:wrap;gap:4px">
+      <input type="date" id="truck-date" style="max-width:130px">
+      <input id="truck-contents" placeholder="Zawartość (stoiska, nr klientów)" style="flex:2;min-width:120px">
+      <input id="truck-note" placeholder="Uwaga" style="max-width:100px">
+      <button class="btn-ab" onclick="addTruck()" style="background:#f59e0b"><i class="ti ti-truck"></i> Dodaj</button>
+    </div>
+  </div>
+  <div class="frow2"><label>Uwagi ogólne</label>
+    <input id="fi-note" value="${ev.note||''}" placeholder="Dodatkowe informacje...">
+  </div>
+  <div class="mbtns">
+    ${isEdit?`<button class="btn-d" onclick="deleteEvent(${ev.id})"><i class="ti ti-trash"></i> Usuń</button>`:''}
+    <button class="btn-s" onclick="closeModal()">Anuluj</button>
+    <button class="btn-p" onclick="saveEvent(${ev.id},${isEdit})">Zapisz</button>
+  </div>`;
+}
+function updWarn(city){const w=document.getElementById('holWarnWrap');if(w)w.innerHTML=holWarnHtml(city);}
+function addBooth(){
+  const name=document.getElementById('booth-name').value.trim();if(!name)return;
+  const size=document.getElementById('booth-size').value.trim();
+  const hall=document.getElementById('booth-hall').value.trim();
+  const stand=document.getElementById('booth-stand').value.trim();
+  editingBooths.push({name,size,hall,stand});
+  ['booth-name','booth-size','booth-hall','booth-stand'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  refreshBoothList();
+}
+function deleteBooth(i){editingBooths.splice(i,1);refreshBoothList();}
+function refreshBoothList(){
+  const bl=document.getElementById('boothList');if(!bl)return;
+  bl.style.display=editingBooths.length?'':'none';
+  bl.innerHTML=editingBooths.map((b,i)=>`<div class="booth-row">
+    <span style="flex:1"><strong>${b.name}</strong>${b.size?' <span style="color:#6b7280">'+b.size+'</span>':''
+    }${b.hall?' <span style="background:#e0f2fe;color:#0369a1;font-size:9px;padding:1px 4px;border-radius:3px">Hala '+b.hall+'</span>':''
+    }${b.stand?' <span style="background:#f3e8ff;color:#7c3aed;font-size:9px;padding:1px 4px;border-radius:3px">'+b.stand+'</span>':''
+    }</span>
+    <button class="booth-del" onclick="deleteBooth(${i})"><i class="ti ti-x"></i></button>
+  </div>`).join('');
+  const cnt=document.getElementById('booth-count');if(cnt)cnt.textContent=`(${editingBooths.length})`;
+}
+function addTruck(){
+  const date=document.getElementById('truck-date').value;
+  const contents=document.getElementById('truck-contents').value.trim();
+  const note=document.getElementById('truck-note').value.trim();
+  if(!contents&&!date)return;
+  editingTrucks.push({date,contents,note});
+  ['truck-date','truck-contents','truck-note'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  refreshTruckList();
+}
+function deleteTruck(i){editingTrucks.splice(i,1);refreshTruckList();}
+function refreshTruckList(){
+  const tl=document.getElementById('truckList');if(!tl)return;
+  tl.style.display=editingTrucks.length?'':'none';
+  tl.innerHTML=editingTrucks.map((t,i)=>`<div class="booth-row">
+    <span style="flex:1"><strong>TIR ${i+1}</strong>
+      ${t.date?' <span style="color:#6b7280;font-size:10px">'+t.date+'</span>':''}
+      ${t.contents?' — '+t.contents:''}
+      ${t.note?' <span style="color:#9ca3af;font-size:9px;font-style:italic">'+t.note+'</span>':''}
+    </span>
+    <button class="booth-del" onclick="deleteTruck(${i})"><i class="ti ti-x"></i></button>
+  </div>`).join('');
+  const cnt=document.getElementById('truck-count');
+  if(cnt)cnt.textContent=`(${editingTrucks.length})`;
+}
+
+function saveEvent(id,isEdit){
+  const name=document.getElementById('fi-name').value.trim();
+  if(!name)return alert('Wpisz nazwę imprezy');
+  const ev={id,name,city:document.getElementById('fi-city').value.trim(),
+    type:document.getElementById('fi-type').value,status:document.getElementById('fi-status').value,
+    booths:JSON.parse(JSON.stringify(editingBooths)),
+    trucks:JSON.parse(JSON.stringify(editingTrucks)),
+    note:(document.getElementById('fi-note')||{}).value||undefined,
+    loadFrom:document.getElementById('fi-lf').value||undefined,loadTo:document.getElementById('fi-lt').value||undefined,
+    mountFrom:document.getElementById('fi-mf').value||undefined,mountTo:document.getElementById('fi-mt').value||undefined,
+    showFrom:document.getElementById('fi-sf').value||undefined,showTo:document.getElementById('fi-st').value||undefined,
+    demFrom:document.getElementById('fi-df').value||undefined,demTo:document.getElementById('fi-dt').value||undefined,
+  };
+  if(isEdit){const i=events.findIndex(e=>e.id===id);if(i>=0)events[i]=ev;}
+  else events.push(ev);
+  saveAll();closeModal();render();refreshCityFilter();
+}
+function deleteEvent(id){
+  if(!confirm('Usunąć to wydarzenie?'))return;
+  events=events.filter(e=>e.id!==id);saveAll();closeModal();render();
+}
+function openAddLeave(){
+  document.getElementById('modalBox').innerHTML=`<h2>Dodaj urlop</h2>
+  <div class="frow2"><label>Imię i nazwisko *</label><input id="li-person" placeholder="np. Robert Kowalski"></div>
+  <div class="fd2"><div class="frow2"><label>Od</label><input type="date" id="li-from"></div>
+    <div class="frow2"><label>Do</label><input type="date" id="li-to"></div></div>
+  <div class="mbtns"><button class="btn-s" onclick="closeModal()">Anuluj</button>
+    <button class="btn-p" onclick="saveLeave()">Zapisz</button></div>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+async function saveLeave(){
+  const p=document.getElementById('li-person').value.trim();
+  const f=document.getElementById('li-from').value;const t=document.getElementById('li-to').value;
+  if(!p||!f||!t)return alert('Uzupełnij wszystkie pola');
+  const lv={id:Date.now(),person:p,from:f,to:t,active:true};
+  if(SP._connected){
+    try{ await spSaveLeave(lv,false); }
+    catch(e){ showSpStatus('Błąd zapisu urlopu: '+e.message,'error'); return; }
+  }
+  leaves.push(lv);
+  saveAll();closeModal();render();
+}
+function openSettings(){
+  document.getElementById('modalBox').innerHTML=`<h2>Ustawienia i dane</h2>
+  <p style="font-size:11px;color:#6b7280;margin-bottom:12px">Eksportuj lub importuj dane kalendarza (format JSON).</p>
+  <div style="display:flex;flex-direction:column;gap:7px">
+    <button class="btn-p" onclick="exportData()"><i class="ti ti-download"></i> Eksportuj dane JSON</button>
+    <button class="btn-s" onclick="document.getElementById('iFile').click()"><i class="ti ti-upload"></i> Wgraj dane JSON</button>
+    <input type="file" id="iFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="btn-d" onclick="if(confirm('Wyczyścić wszystkie dane?')){events=[];leaves=[];saveAll();closeModal();render()}"><i class="ti ti-trash"></i> Wyczyść dane</button>
+  </div>
+  <div class="mbtns"><button class="btn-s" onclick="closeModal()">Zamknij</button></div>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+function exportData(){
+  const b=new Blob([JSON.stringify({events,leaves,year,month},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kalendarz_targow_'+year+'.json';a.click();
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{const d=JSON.parse(ev.target.result);
+      if(d.events)events=d.events;if(d.leaves)leaves=d.leaves;
+      if(d.year)year=d.year;if(d.month)month=d.month;
+      saveAll();closeModal();init();
+    }catch(err){alert('Błąd wczytywania pliku JSON');}
+  };r.readAsText(f);
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('open');}
+function refreshCityFilter(){
+  const fc=document.getElementById('fCity');const cur=fc.value;
+  fc.innerHTML='<option value="">Wszystkie</option>';
+  [...new Set(events.map(e=>e.city).filter(Boolean))].forEach(c=>{
+    const o=document.createElement('option');o.value=c;o.textContent=c;fc.appendChild(o);
+  });fc.value=cur;
+}
+function init(){
+  const sy=document.getElementById('selYear');sy.innerHTML='';
+  [2023,2024,2025,2026,2027,2028,2029].forEach(y=>{
+    const o=document.createElement('option');o.value=y;o.textContent=y;if(y===year)o.selected=true;sy.appendChild(o);
+  });
+  const sm=document.getElementById('selMonth');sm.innerHTML='';
+  MONTHS.forEach((m,i)=>{
+    const o=document.createElement('option');o.value=i+1;o.textContent=m;if(i+1===month)o.selected=true;sm.appendChild(o);
+  });
+  refreshCityFilter();saveAll();
+  // set initial tab to stack
+  switchView('stack');
+  autoScale();
+}
+function autoScale(){
+  const main=document.getElementById('mainArea');
+  if(!main)return;
+  // reset
+  const calWraps=main.querySelectorAll('.cal-wrap');
+  calWraps.forEach(w=>{
+    w.style.zoom='';
+    w.style.transform='';
+  });
+  // if main is narrower than table, apply zoom
+  requestAnimationFrame(()=>{
+    calWraps.forEach(w=>{
+      const table=w.querySelector('.cal-table');
+      if(!table)return;
+      const availW=main.clientWidth-24;
+      const tableW=table.scrollWidth;
+      if(tableW>availW&&availW>200){
+        const scale=Math.max(0.45,availW/tableW);
+        w.style.zoom=scale;
+      }
+    });
+  });
+}
+window.addEventListener('resize',()=>{if(currentView==='stack')setTimeout(autoScale,100);});
+function navMonth(dir){
+  month+=dir;
+  if(month>12){month=1;year++;}
+  if(month<1){month=12;year--;}
+  syncSelectors();
+  saveAll();render();
+}
+function navYear(dir){
+  year+=dir;
+  syncSelectors();
+  saveAll();render();
+}
+function syncSelectors(){
+  const sy=document.getElementById('selYear');
+  const sm=document.getElementById('selMonth');
+  if(sy){
+    // ensure year is in list
+    if(![...sy.options].some(o=>+o.value===year)){
+      const o=document.createElement('option');
+      o.value=year;o.textContent=year;sy.appendChild(o);
+    }
+    sy.value=year;
+  }
+  if(sm)sm.value=month;
+}
+
+['selYear','selMonth'].forEach(id=>{
+  document.getElementById(id).addEventListener('change',e=>{
+    if(id==='selYear')year=+e.target.value;else month=+e.target.value;
+    saveAll();render();
+  });
+});
+['cbLeave','cbHol','fStatus','fCity','fType','selNumMonths','selBlankRows'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('change',render);
+});
+init();
+
+/* ══════ DRAG-SELECT TO QUICK-ADD ═══════════════════════════ */
+let dragState={active:false,startCell:null,endCell:null,cells:[]};
+let qaPopup=null;
+
+let tipEl=null;
+function showTip(e,html){
+  hideTip();
+  tipEl=document.createElement('div');
+  tipEl.className='ev-tooltip';
+  tipEl.innerHTML=html;
+  document.body.appendChild(tipEl);
+  moveTip(e);
+}
+function moveTip(e){
+  if(!tipEl)return;
+  const tw=tipEl.offsetWidth||280;
+  const th=tipEl.offsetHeight||80;
+  let x=e.clientX+14, y=e.clientY+14;
+  if(x+tw>window.innerWidth-8)x=e.clientX-tw-10;
+  if(y+th>window.innerHeight-8)y=e.clientY-th-10;
+  tipEl.style.left=Math.max(4,x)+'px';
+  tipEl.style.top=Math.max(4,y)+'px';
+}
+function hideTip(){
+  if(tipEl){tipEl.remove();tipEl=null;}
+}
+
+function buildTipHtml(ev,ds){
+  const fmtD=s=>{if(!s)return'—';const p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]};
+  const fmtRange=(f,t)=>f?fmtD(f)+(t&&t!==f?' – '+fmtD(t):''):'—';
+  const phaseLabel=inR(ds,ev.loadFrom,ev.loadTo)?'Załadunek':
+                   inR(ds,ev.mountFrom,ev.mountTo)?'Montaż':
+                   inR(ds,ev.showFrom,ev.showTo)&&inR(ds,ev.demFrom,ev.demTo)?'Targi + Demontaż':
+                   inR(ds,ev.showFrom,ev.showTo)?'Targi':
+                   inR(ds,ev.demFrom,ev.demTo)?'Demontaż':'';
+  const typeLabels={targi:'Targi',kongres:'Kongres',roadshow:'Roadshow',
+                    showroom:'Showroom',instalacja:'Instalacja',inne:'Inne'};
+  const statusBg=ev.status==='confirmed'?'#00BCBC':'#f59e0b';
+  const statusLabel=ev.status==='confirmed'?'✓ Potwierdzone':'~ Prognoza';
+
+  let html=`<div style="display:flex;align-items:baseline;gap:6px;margin-bottom:5px">`;
+  html+=`<strong style="font-size:13px">${ev.name}</strong>`;
+  if(ev.city)html+=`<span style="color:#9ca3af;font-size:10px">${ev.city}</span>`;
+  html+=`</div>`;
+
+  html+=`<div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap">`;
+  html+=`<span style="background:${statusBg};color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px">${statusLabel}</span>`;
+  if(ev.type)html+=`<span style="background:#374151;color:#e5e7eb;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px">${typeLabels[ev.type]||ev.type}</span>`;
+  if(phaseLabel)html+=`<span style="background:#1f2937;color:#9ca3af;font-size:9px;padding:2px 6px;border-radius:3px">${phaseLabel}</span>`;
+  html+=`</div>`;
+
+  /* Phase dates table */
+  html+=`<table style="width:100%;font-size:10px;border-collapse:collapse;margin-bottom:6px">`;
+  const phases=[
+    {label:'Załadunek',from:ev.loadFrom,to:ev.loadTo,color:'#00b050'},
+    {label:'Montaż',from:ev.mountFrom,to:ev.mountTo,color:'#00b0f0'},
+    {label:'Targi',from:ev.showFrom,to:ev.showTo,color:'#ff4444'},
+    {label:'Demontaż',from:ev.demFrom,to:ev.demTo,color:'#9ca3af'},
+  ];
+  phases.forEach(p=>{
+    if(!p.from)return;
+    html+=`<tr>
+      <td style="padding:2px 6px 2px 0;color:${p.color};font-weight:700;white-space:nowrap">${p.label}</td>
+      <td style="padding:2px 0;color:#e5e7eb;white-space:nowrap">${fmtRange(p.from,p.to)}</td>
+    </tr>`;
+  });
+  html+=`</table>`;
+
+  /* Booths */
+  if(ev.booths&&ev.booths.length){
+    html+=`<div style="font-size:10px;color:#9ca3af;font-weight:700;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">Stoiska (${ev.booths.length})</div>`;
+    html+=`<div style="display:flex;flex-direction:column;gap:2px;margin-bottom:6px">`;
+    ev.booths.forEach((b,i)=>{
+      html+=`<div style="display:flex;align-items:center;gap:4px;font-size:10px">`;
+      html+=`<span style="color:#9ca3af;min-width:14px">${i+1}.</span>`;
+      html+=`<span style="color:#fff;font-weight:600">${b.name}</span>`;
+      if(b.size)html+=`<span style="color:#6b7280">${b.size}</span>`;
+      if(b.hall)html+=`<span style="background:#1e3a5f;color:#93c5fd;font-size:9px;padding:1px 4px;border-radius:2px">Hala ${b.hall}</span>`;
+      if(b.stand)html+=`<span style="background:#2e1065;color:#c4b5fd;font-size:9px;padding:1px 4px;border-radius:2px">${b.stand}</span>`;
+      html+=`</div>`;
+    });
+    html+=`</div>`;
+  }
+
+  /* Trucks */
+  if(ev.trucks&&ev.trucks.length){
+    html+=`<div style="font-size:10px;color:#9ca3af;font-weight:700;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px">TIR-y / załadunki</div>`;
+    html+=`<div style="display:flex;flex-direction:column;gap:2px;margin-bottom:6px">`;
+    ev.trucks.forEach((t,i)=>{
+      html+=`<div style="display:flex;align-items:flex-start;gap:4px;font-size:10px">`;
+      html+=`<span style="color:#f59e0b;font-weight:700;white-space:nowrap">TIR ${i+1}</span>`;
+      if(t.date)html+=`<span style="color:#6b7280;white-space:nowrap">${fmtD(t.date)}</span>`;
+      if(t.contents)html+=`<span style="color:#d1d5db">${t.contents}</span>`;
+      if(t.note)html+=`<span style="color:#6b7280;font-style:italic">(${t.note})</span>`;
+      html+=`</div>`;
+    });
+    html+=`</div>`;
+  }
+
+  /* Note */
+  if(ev.note)html+=`<div style="font-size:10px;color:#9ca3af;font-style:italic;border-top:1px solid #374151;padding-top:5px;margin-top:2px">${ev.note}</div>`;
+
+  return html;
+}
+
+function attachDragListeners(){
+  document.querySelectorAll('.ev-day-cell[data-ds]').forEach(cell=>{
+    cell.addEventListener('mousedown',dragStart);
+    cell.addEventListener('mouseover',e=>{
+      dragMove(e);
+      // tooltip: only show if cell has a bar (has data-evid as positive int = real event)
+      const evId=parseInt(cell.dataset.evid);
+      if(evId>0){
+        const ev=events.find(ev=>ev.id===evId);
+        const ds=cell.dataset.ds;
+        if(ev&&ds&&phasesForDate(ev,ds).length){
+          showTip(e,buildTipHtml(ev,ds));
+        }else{hideTip();}
+      }else{hideTip();}
+    });
+    cell.addEventListener('mouseleave',hideTip);
+    cell.addEventListener('mousemove',moveTip);
+  });
+  document.addEventListener('mouseup',dragEnd);
+}
+
+function cellsInRange(a,b){
+  // a,b are .ev-day-cell elements with data-ds and data-row
+  const allCells=[...document.querySelectorAll('.ev-day-cell[data-ds]')];
+  const ai=allCells.indexOf(a), bi=allCells.indexOf(b);
+  if(ai<0||bi<0)return[];
+  const from=Math.min(ai,bi), to=Math.max(ai,bi);
+  // only cells in same table row
+  const rowA=a.closest('tr');
+  return allCells.slice(from,to+1).filter(c=>c.closest('tr')===rowA);
+}
+
+function dragStart(e){
+  if(e.button!==0)return;
+  // only drag on empty cells (no existing bar)
+  dragState={active:true,startCell:e.currentTarget,endCell:e.currentTarget,cells:[e.currentTarget]};
+  e.currentTarget.classList.add('drag-anchor');
+  e.preventDefault();
+}
+
+function dragMove(e){
+  if(!dragState.active)return;
+  dragState.endCell=e.currentTarget;
+  // clear old highlights
+  document.querySelectorAll('.drag-highlight').forEach(c=>c.classList.remove('drag-highlight'));
+  dragState.cells=cellsInRange(dragState.startCell,dragState.endCell);
+  dragState.cells.forEach(c=>c.classList.add('drag-highlight'));
+}
+
+function dragEnd(e){
+  if(!dragState.active)return;
+  dragState.active=false;
+  document.querySelectorAll('.drag-highlight').forEach(c=>c.classList.remove('drag-highlight'));
+  document.querySelectorAll('.drag-anchor').forEach(c=>c.classList.remove('drag-anchor'));
+  if(!dragState.cells||dragState.cells.length===0)return;
+  const dates=dragState.cells.map(c=>c.dataset.ds).filter(Boolean).sort();
+  if(!dates.length)return;
+  const fromDs=dates[0], toDs=dates[dates.length-1];
+  // get event id from row
+  const row=dragState.startCell.closest('tr');
+  const evId=row?parseInt(row.dataset.evid):null;
+  showQuickAddPopup(fromDs,toDs,evId,e.clientX,e.clientY);
+}
+
+function showQuickAddPopup(fromDs,toDs,evId,cx,cy){
+  closeQaPopup();
+  const ev=evId?events.find(e=>e.id===evId):null;
+  const fmtD=ds=>{const p=ds.split('-');return p[2]+'.'+p[1]+'.'+p[0]};
+  const rangeLabel=fromDs===toDs?fmtD(fromDs):`${fmtD(fromDs)} – ${fmtD(toDs)}`;
+  const phases=[
+    {key:'load',label:'Załadunek',color:'#00b050'},
+    {key:'mount',label:'Montaż',color:'#00b0f0'},
+    {key:'show',label:'Targi',color:'#ff0000'},
+    {key:'dem',label:'Demontaż',color:'#b0b0b0'},
+  ];
+  let selectedPhase='show';
+  const evOptions=events.map(e=>`<option value="${e.id}"${ev&&ev.id===e.id?' selected':''}>${e.name} (${e.city||'?'})</option>`).join('');
+
+  const popup=document.createElement('div');
+  popup.className='qa-popup';
+  popup.id='qaPopup';
+  popup.innerHTML=`
+    <h3><i class="ti ti-paint" style="font-size:13px;margin-right:5px"></i>Szybkie dodanie fazy</h3>
+    <div class="qa-info"><i class="ti ti-calendar" style="font-size:11px"></i> ${rangeLabel}</div>
+    <div class="qa-row">
+      <label>Faza</label>
+      <div class="qa-phase-btns" id="qaPhaseBtns">
+        ${phases.map(p=>`<button class="qa-phase-btn${p.key==='show'?' active':''}"
+          style="background:${p.color}20;color:${p.color};border-color:${p.key==='show'?p.color:'transparent'}"
+          onclick="selectQaPhase('${p.key}',this,'${p.color}')">${p.label}</button>`).join('')}
+      </div>
+    </div>
+    <div class="qa-row" id="qaEvRow">
+      <label>Impreza</label>
+      <select id="qaEvSel"><option value="">— nowa impreza —</option>${evOptions}</select>
+    </div>
+    <div class="qa-row" id="qaNewNameRow" style="${ev?'display:none':''}">
+      <label>Nazwa nowej imprezy</label>
+      <input id="qaNewName" placeholder="np. ICE Barcelona">
+    </div>
+    <div class="qa-row" id="qaNewCityRow" style="${ev?'display:none':''}">
+      <label>Miasto</label>
+      <input id="qaNewCity" placeholder="np. Barcelona">
+    </div>
+    <div class="qa-btns">
+      <button class="btn-s" style="font-size:11px;padding:5px 10px" onclick="closeQaPopup()">Anuluj</button>
+      <button class="btn-p" style="font-size:11px;padding:5px 12px" onclick="applyQaPhase('${fromDs}','${toDs}')">Zastosuj</button>
+    </div>`;
+
+  document.body.appendChild(popup);
+  qaPopup=popup;
+
+  // Position near cursor but within viewport
+  const pw=340, ph=320;
+  let left=cx+10, top=cy+10;
+  if(left+pw>window.innerWidth-10)left=cx-pw-10;
+  if(top+ph>window.innerHeight-10)top=cy-ph-10;
+  popup.style.left=Math.max(10,left)+'px';
+  popup.style.top=Math.max(10,top)+'px';
+
+  // toggle new name row on evSel change
+  document.getElementById('qaEvSel').addEventListener('change',function(){
+    const isNew=!this.value;
+    document.getElementById('qaNewNameRow').style.display=isNew?'':'none';
+    document.getElementById('qaNewCityRow').style.display=isNew?'':'none';
+  });
+
+  // close on outside click (defer)
+  setTimeout(()=>document.addEventListener('click',outsideQaClick),100);
+}
+
+function selectQaPhase(key,btn,color){
+  document.querySelectorAll('.qa-phase-btn').forEach(b=>{
+    b.classList.remove('active');
+    b.style.borderColor='transparent';
+  });
+  btn.classList.add('active');
+  btn.style.borderColor=color;
+  btn.closest('.qa-popup')._phase=key;
+}
+
+function applyQaPhase(fromDs,toDs){
+  const popup=document.getElementById('qaPopup');
+  const phaseBtns=document.querySelectorAll('.qa-phase-btn.active');
+  const phase=phaseBtns.length?
+    (phaseBtns[0].onclick.toString().match(/'(\w+)'/)||['','show'])[1]:
+    (popup._phase||'show');
+
+  // re-read from button data
+  let selectedPhase='show';
+  document.querySelectorAll('.qa-phase-btn').forEach(b=>{
+    if(b.classList.contains('active')){
+      const m=b.getAttribute('onclick').match(/'([^']+)'/);
+      if(m)selectedPhase=m[1];
+    }
+  });
+
+  const evSelEl=document.getElementById('qaEvSel');
+  const evId=evSelEl?parseInt(evSelEl.value):NaN;
+  let ev=isNaN(evId)||!evId?null:events.find(e=>e.id===evId);
+
+  if(!ev){
+    const name=(document.getElementById('qaNewName')||{}).value||'';
+    if(!name){alert('Podaj nazwę imprezy');return;}
+    const city=(document.getElementById('qaNewCity')||{}).value||'';
+    ev={id:Date.now(),name,city,type:'targi',status:'confirmed',booths:[]};
+    events.push(ev);
+    refreshCityFilter();
+  }
+
+  // Set phase dates
+  const phaseMap={load:['loadFrom','loadTo'],mount:['mountFrom','mountTo'],
+                  show:['showFrom','showTo'],dem:['demFrom','demTo']};
+  const [fk,tk]=phaseMap[selectedPhase]||['showFrom','showTo'];
+  ev[fk]=fromDs; ev[tk]=toDs;
+
+  saveAll();closeQaPopup();render();
+}
+
+function outsideQaClick(e){
+  const p=document.getElementById('qaPopup');
+  if(p&&!p.contains(e.target)){closeQaPopup();}
+}
+
+function closeQaPopup(){
+  const p=document.getElementById('qaPopup');
+  if(p)p.remove();
+  qaPopup=null;
+  document.removeEventListener('click',outsideQaClick);
+}
+
+</script>
+</body>
+</html>
