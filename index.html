@@ -142,11 +142,8 @@ tr.lane-sep td{height:5px;background:#f3f2ef;border-left:none;border-right:none}
 </head>
 <body>
 <div class="login" id="login"><div class="login-box">
-  <h2>Kalendarz targów</h2><p>MG Perfekt · podaj hasło</p>
-  <form id="loginForm"><input type="password" id="pass" placeholder="Hasło" autocomplete="current-password" autofocus>
-  <div class="login-err" id="loginErr"></div>
-  <label><input type="checkbox" id="remember" checked> Zapamiętaj na tym urządzeniu</label>
-  <button class="btn-p" type="submit" id="loginBtn" style="width:100%">Wejdź</button></form>
+  <h2>Kalendarz targów</h2><p>MG Perfekt</p>
+  <div class="login-err" id="loginErr" style="color:#57534e;font-size:12px;line-height:1.5">Otwórz kalendarz z linku, który od nas dostałeś.</div>
 </div></div>
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
 <div class="saving" id="saving">Zapisywanie…</div>
@@ -177,7 +174,7 @@ tr.lane-sep td{height:5px;background:#f3f2ef;border-left:none;border-right:none}
         <button class="sb-btn" data-act="addLeave">＋ Urlop</button>
         <a id="sheetLink" target="_blank" rel="noopener" style="font-size:10px;font-weight:700;color:#0e7490">Otwórz arkusz z danymi ↗</a>
       </div>
-      <div class="sb-foot"><span id="hint">Najedź na pasek, aby zobaczyć szczegóły.</span><br><span id="lastLoad"></span><br><a href="#" data-act="logout" style="color:#78716c">Wyloguj</a></div>
+      <div class="sb-foot"><span id="hint">Najedź na pasek, aby zobaczyć szczegóły.</span><br><span id="lastLoad"></span><br><a href="#" data-act="logout" style="color:#78716c">Wyloguj z tego urządzenia</a></div>
     </div>
     <div class="main" id="mainArea"></div>
   </div>
@@ -186,7 +183,7 @@ tr.lane-sep td{height:5px;background:#f3f2ef;border-left:none;border-right:none}
 <script>
 /* ═══════ USTAWIENIA ═══════
    SCRIPT_URL: adres wdrożonego skryptu Google (Wdróż → Aplikacja internetowa), kończy się na /exec */
-const SCRIPT_URL = 'WKLEJ_TUTAJ_ADRES_SKRYPTU';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxTg7Np-MAfm9hT89cEoM2NTfu5d9nuibG9kOkc_ay6Ho8YL-kaJT_7BrEUMq-1IcUA8Q/exec';
 
 (function(){
 'use strict';
@@ -272,7 +269,7 @@ async function loadData(){
   try{
     const res=await api('list');
     if(!res.ok){
-      if(res.auth===false){logout(res.error);return;}
+      if(res.auth===false){logout('Ten link jest nieaktualny. Poproś o nowy.');return;}
       throw new Error(res.error||'błąd');
     }
     role=res.role;
@@ -292,23 +289,16 @@ async function loadData(){
   }catch(e){
     console.error(e);
     setStatus('⚠ Nie udało się wczytać danych: '+e.message,'error');
-    if(!$('login').classList.contains('hide')){$('loginErr').textContent='Brak połączenia ze skryptem. Spróbuj ponownie.';$('loginBtn').disabled=false;}
+    if(!$('login').classList.contains('hide'))$('loginErr').textContent='Brak połączenia z danymi. Odśwież stronę za chwilę.';
   }
 }
 function logout(msg){
   try{localStorage.removeItem('ktg_p')}catch(e){}
   pass='';role=null;events=[];leaves=[];
-  $('login').classList.remove('hide');$('pass').value='';$('loginErr').textContent=msg||'';$('loginBtn').disabled=false;
+  $('login').classList.remove('hide');
+  $('loginErr').textContent=msg||'Otwórz kalendarz z linku, który od nas dostałeś.';
   render();
 }
-$('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  pass=$('pass').value.trim();if(!pass)return;
-  $('loginBtn').disabled=true;$('loginErr').textContent='';
-  try{if($('remember').checked)localStorage.setItem('ktg_p',pass);}catch(err){}
-  await loadData();
-  $('loginBtn').disabled=false;
-});
 function setStatus(m,t){const s=$('status');s.textContent=m;s.className='status st-'+t;}
 
 /* ═══════ FAZY I PASKI ═══════ */
@@ -713,7 +703,10 @@ $('selMonth').innerHTML=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`
 $('selYear').innerHTML=[2025,2026,2027,2028].map(y=>`<option>${y}</option>`).join('');
 syncSel();render();
 window.__ktgSetData=(e,l,r)=>{events=e;leaves=l;role=r||null;$('login').classList.add('hide');document.querySelector('.app').classList.toggle('ed',r==='edit');$('editBox').style.display=r==='edit'?'':'none';refreshFilters();render();};
-try{pass=localStorage.getItem('ktg_p')||'';}catch(e){}
+/* klucz dostępu jest w linku: ...#k=KLUCZ. Zapamiętujemy go i usuwamy z paska adresu. */
+const m=location.hash.match(/[#&]k=([^&]+)/);
+if(m){pass=decodeURIComponent(m[1]);try{localStorage.setItem('ktg_p',pass)}catch(e){}history.replaceState(null,'',location.pathname+location.search);}
+else{try{pass=localStorage.getItem('ktg_p')||'';}catch(e){}}
 if(pass)loadData();
 })();
 </script>
