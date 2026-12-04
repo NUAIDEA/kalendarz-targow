@@ -82,6 +82,7 @@ tr.lane-sep td{height:5px;background:#f3f2ef;border-left:none;border-right:none}
 .hdot{position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;z-index:4}
 .hdot-pl{background:#dc2626}.hdot-eu{background:#f59e0b}
 .legend{display:flex;justify-content:center;gap:14px;padding:7px 14px;border-top:1.5px solid #a6a6a6;flex-wrap:wrap;background:#fafaf9}
+.legend-wrap .legend{border:1.5px solid #a6a6a6;border-radius:3px;background:#fff}
 .leg-i{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:#57534e}
 .lsw{width:18px;height:11px;border-radius:2px;border:1px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800}
 
@@ -435,7 +436,7 @@ function monthHtml(yr,mo){
   if(!lanes.length)h+=laneRow({items:[]},yr,mo,nd,holMap,showHol,'lane');
   const lv=packLanes(lvItems);
   if(lv.length){h+=`<tr class="lane-sep"><td colspan="${nd}"></td></tr>`;lv.forEach(l=>{h+=laneRow(l,yr,mo,nd,holMap,showHol,'lane lane-lv');});}
-  return h+`</table>${legendHtml()}</div>`;
+  return h+`</table></div>`;
 }
 function legendHtml(){
   const sw=(c,t)=>`<div class="lsw" style="background:${c}">${t||''}</div>`;
@@ -489,7 +490,7 @@ function render(){
   if(view==='stack'){
     const n=parseInt($('selNumMonths').value,10)||3;let h='';
     for(let i=0;i<n;i++){let mo=month+i,yr=year;while(mo>12){mo-=12;yr++;}h+=`<div class="month-block">${monthHtml(yr,mo)}</div>`;}
-    main.innerHTML=h;autoScale();
+    main.innerHTML=h+`<div class="legend-wrap">${legendHtml()}</div>`;autoScale();
   }else main.innerHTML=multiHtml(view==='quarter'?3:6);
 }
 function autoScale(){
