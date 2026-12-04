@@ -46,7 +46,7 @@ a.btn-exp{text-decoration:none}
 .main{flex:1;overflow:auto;padding:12px}
 
 .month-block{margin-bottom:18px}
-.cal-wrap{background:#fff;border:1.5px solid #8c8c8c;border-radius:3px;overflow:hidden;width:100%}
+.cal-wrap{background:#fff;border:1.5px solid #8c8c8c;border-radius:3px;overflow-x:auto;overflow-y:hidden;width:100%}
 .cal-title{text-align:center;padding:9px 8px;font-size:18px;font-weight:800;letter-spacing:.8px;border-bottom:4px solid #00BCBC;background:#1c1917;color:#fafaf9}
 .cal-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .cal-table td,.cal-table th{border:1px solid #a6a6a6;padding:0;vertical-align:middle}
@@ -65,7 +65,8 @@ tr.lane-sep td{height:5px;background:#f3f2ef;border-left:none;border-right:none}
 .ev-day-cell.hol-pl-cell{background:#fff1f1}
 .ev-day-cell.has-item{cursor:help}
 
-.bar{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1}
+.bar{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1;box-shadow:inset -1px 0 0 rgba(0,0,0,.28)}
+.bar.half-show{box-shadow:inset -2px 0 0 #fff}
 .bar-x{color:#1c1917}
 .bar-lbl{position:absolute;left:3px;display:flex;align-items:center;font-size:11px;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;pointer-events:none;z-index:3;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .bar-lbl.dk{color:#1c1917;text-shadow:none}
@@ -334,7 +335,7 @@ function renderBar(ev,ds,d,nd,y,m,mode){
   const L=(prevK||ovPrev)?0:1,R=(nextK||ovNext)?0:1;
   let h='';
   if(dk.split){
-    h+=`<div class="bar" style="${pos}left:${L}px;right:50%;background:${phCol('show',conf)}"></div>`;
+    h+=`<div class="bar half-show" style="${pos}left:${L}px;right:50%;background:${phCol('show',conf)}"></div>`;
     h+=`<div class="bar bar-x" style="${pos}left:50%;right:${R}px;background:${phCol('dem',conf)}">x</div>`;
   }else{
     h+=`<div class="bar${dk.main==='dem'?' bar-x':''}" style="${pos}left:${L}px;right:${R}px;background:${phCol(dk.main,conf)}">${dk.main==='dem'?'x':''}</div>`;
